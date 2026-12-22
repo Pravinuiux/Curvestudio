@@ -11,6 +11,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { OrbitalPattern } from '../components/OrbitalPattern.tsx';
 import { ProductCard } from '../components/ProductCard.tsx';
 import { Reveal } from '../components/Reveal.tsx';
 import { SafeImage } from '../components/SafeImage.tsx';
@@ -73,11 +74,16 @@ export function HomePage() {
         path="/"
       />
 
-      {/* 1. Hero with subtle architectural grid, drifting blue/indigo lighting & staggered entrance */}
-      <section className="relative overflow-hidden border-b border-border-subtle pt-14 pb-16 md:pt-20 md:pb-24">
+      {/* 1. Hero with lavender/periwinkle/electric-blue atmosphere, subtle grid, orbital arcs & staggered entrance */}
+      <section className="hero-atmosphere relative overflow-hidden border-b border-border-subtle pt-14 pb-16 md:pt-20 md:pb-24">
         <div
           aria-hidden="true"
           className="hero-grid-surface pointer-events-none absolute inset-0"
+        />
+        <OrbitalPattern variant="hero" />
+        <div
+          aria-hidden="true"
+          className="hero-orb-lavender pointer-events-none absolute -top-24 left-8 h-[380px] w-[380px] rounded-full blur-3xl"
         />
         <div
           aria-hidden="true"
@@ -147,8 +153,8 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 2. What we create (selective glass highlight cards) */}
-      <section className="border-b border-border-subtle bg-bg-secondary py-16 md:py-24">
+      {/* 2. What we create (selective glass highlight cards over subtle atmospheric wash) */}
+      <section className="section-subtle-wash border-b border-border-subtle py-16 md:py-24">
         <div className="container-studio">
           <Reveal className="max-w-2xl">
             <p className="eyebrow-label">Two divisions</p>
@@ -285,7 +291,7 @@ export function HomePage() {
       </section>
 
       {/* 4. Services overview */}
-      <section className="border-b border-border-subtle bg-bg-secondary py-16 md:py-24">
+      <section className="section-subtle-wash border-b border-border-subtle py-16 md:py-24">
         <div className="container-studio">
           <Reveal className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="max-w-xl">
@@ -373,7 +379,7 @@ export function HomePage() {
       </section>
 
       {/* 6. About Curve Studio */}
-      <section className="border-b border-border-subtle bg-bg-secondary py-16 md:py-24">
+      <section className="section-subtle-wash border-b border-border-subtle py-16 md:py-24">
         <div className="container-studio">
           <Reveal className="grid grid-cols-1 gap-10 md:grid-cols-12 md:items-start">
             <div className="md:col-span-5">
@@ -426,7 +432,12 @@ export function HomePage() {
       </section>
 
       {/* 8. Final CTA */}
-      <section className="relative overflow-hidden py-20 md:py-28">
+      <section className="section-band-atmosphere relative overflow-hidden py-20 md:py-28">
+        <div
+          aria-hidden="true"
+          className="band-grid-surface pointer-events-none absolute inset-0"
+        />
+        <OrbitalPattern variant="cta" />
         <div
           aria-hidden="true"
           className="cta-ambient-glow pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-[340px] max-w-4xl rounded-full blur-2xl"

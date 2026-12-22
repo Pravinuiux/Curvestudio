@@ -66,7 +66,7 @@ export interface EnquiryPayload {
   product_id?: string;
   service_type?: string;
   budget?: string;
-  message: string;
+  message?: string;
   website_url?: string; // honeypot field for spam protection
 }
 
@@ -81,7 +81,7 @@ export interface SavedEnquiry {
   product_name_snapshot: string | null;
   service_type: string | null;
   budget: string | null;
-  message: string;
+  message: string | null;
   status: 'new' | 'reviewing' | 'replied' | 'closed';
   email_notified: boolean;
   created_at: string;

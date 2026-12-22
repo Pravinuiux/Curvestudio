@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react';
+import { OrbitalPattern } from '../components/OrbitalPattern.tsx';
 import { SafeImage } from '../components/SafeImage.tsx';
 import { Seo } from '../components/Seo.tsx';
 import { processSteps, servicesList } from '../data/siteConfig.ts';
@@ -14,8 +15,10 @@ export function AboutPage() {
       />
 
       {/* Intro */}
-      <section className="border-b border-border-subtle bg-bg-secondary py-14 md:py-20">
-        <div className="container-studio">
+      <section className="section-band-atmosphere relative overflow-hidden border-b border-border-subtle py-14 md:py-20">
+        <div aria-hidden="true" className="band-grid-surface pointer-events-none absolute inset-0" />
+        <OrbitalPattern variant="band" />
+        <div className="container-studio relative">
           <div className="max-w-3xl">
             <p className="eyebrow-label">About Curve Studio</p>
             <h1 className="mt-3 page-heading">
@@ -62,7 +65,7 @@ export function AboutPage() {
       </section>
 
       {/* Vision & Mission */}
-      <section className="border-t border-border-subtle bg-bg-secondary py-16 md:py-20">
+      <section className="section-subtle-wash border-t border-border-subtle py-16 md:py-20">
         <div className="container-studio">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="surface-card p-8">
@@ -139,7 +142,7 @@ export function AboutPage() {
       </section>
 
       {/* Honest Clients & Partners note + CTA */}
-      <section className="border-t border-border-subtle bg-bg-secondary py-16 md:py-20">
+      <section className="section-subtle-wash border-t border-border-subtle py-16 md:py-20">
         <div className="container-studio">
           <div className="surface-card flex flex-col items-start justify-between gap-6 p-8 md:flex-row md:items-center md:p-10">
             <div className="max-w-xl">

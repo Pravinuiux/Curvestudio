@@ -67,7 +67,7 @@ export async function sendEnquiryNotification(
       </table>
       <div style="margin-top:16px;padding:14px;background:#111E33;border:1px solid #263B59;border-radius:12px;">
         <div style="font-size:12px;color:#94A3B8;margin-bottom:6px;">Message / Requirements</div>
-        <div style="font-size:14px;line-height:1.55;color:#CBD5E1;white-space:pre-wrap;">${escapeHtml(enquiry.message)}</div>
+        <div style="font-size:14px;line-height:1.55;color:#CBD5E1;white-space:pre-wrap;">${escapeHtml(enquiry.message || 'Not provided')}</div>
       </div>
       <p style="font-size:12px;color:#94A3B8;margin-top:16px;">Reference ID: ${escapeHtml(enquiry.id)}</p>
     </div>

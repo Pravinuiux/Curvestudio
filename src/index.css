@@ -7,28 +7,28 @@
 :root {
   color-scheme: light;
 
-  /* Light Theme: clean off-white canvas, layered white surfaces, deep navy text */
-  --bg-primary: #F4F7FB;
-  --bg-secondary: #EDF2F8;
+  /* Light Theme: airy lavender-blue canvas, crisp white cards, deep navy text */
+  --bg-primary: #EEF2FB;
+  --bg-secondary: #E6ECFA;
   --surface-primary: #FFFFFF;
-  --surface-elevated: #F8FAFC;
-  --surface-hover: #F1F5FB;
+  --surface-elevated: #F5F7FE;
+  --surface-hover: #F0F4FE;
   --surface-input: #FFFFFF;
   --surface-input-focus: #FFFFFF;
 
-  --border-subtle: #DCE4F0;
-  --border-default: #C2CFE0;
-  --border-glass: rgba(255, 255, 255, 0.72);
+  --border-subtle: #D5DDEF;
+  --border-default: #B8C6E3;
+  --border-glass: rgba(255, 255, 255, 0.78);
 
   --brand-primary: #2563EB;
   --brand-hover: #1D4ED8;
   --brand-accent: #1D4ED8;
-  --brand-secondary: #4F46E5;
+  --brand-secondary: #5B5BF0;
   --on-brand: #FFFFFF;
 
   --text-primary: #0B1426;
-  --text-secondary: #334155;
-  --text-muted: #5B6B82;
+  --text-secondary: #30405A;
+  --text-muted: #566782;
 
   --status-success: #16A34A;
   --status-success-bg: rgba(22, 163, 74, 0.1);
@@ -50,27 +50,44 @@
 
   /* Glassmorphism + gradient tokens (with solid fallback support) */
   --glass-bg-solid: #FFFFFF;
-  --glass-bg: rgba(255, 255, 255, 0.76);
-  --glass-nav-bg-solid: #FFFFFF;
-  --glass-nav-bg: rgba(244, 247, 251, 0.82);
-  --glass-switcher-bg: rgba(226, 232, 240, 0.68);
-  --glass-card-highlight: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(239, 246, 255, 0.76));
+  --glass-bg: rgba(255, 255, 255, 0.8);
+  --glass-nav-bg-solid: #EEF2FB;
+  --glass-nav-bg: rgba(238, 242, 251, 0.82);
+  --glass-switcher-bg: rgba(217, 226, 245, 0.72);
+  --glass-card-highlight: linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(237, 242, 255, 0.8));
 
-  --hero-gradient-a: rgba(37, 99, 235, 0.18);
-  --hero-gradient-b: rgba(79, 70, 229, 0.12);
-  --hero-grid-line: rgba(15, 23, 42, 0.055);
-  --hero-image-scrim: linear-gradient(to top, rgba(11, 20, 38, 0.26), transparent 55%);
+  /* Atmospheric lavender -> periwinkle -> electric blue washes */
+  --hero-gradient-a: rgba(37, 99, 235, 0.22);
+  --hero-gradient-b: rgba(129, 140, 248, 0.24);
+  --hero-gradient-c: rgba(167, 139, 250, 0.2);
+  --hero-wash:
+    radial-gradient(ellipse 72% 62% at 14% 12%, rgba(167, 139, 250, 0.22), transparent 62%),
+    radial-gradient(ellipse 68% 58% at 86% 14%, rgba(59, 130, 246, 0.24), transparent 62%),
+    radial-gradient(ellipse 56% 52% at 50% 88%, rgba(129, 140, 248, 0.16), transparent 72%),
+    linear-gradient(180deg, #F4F5FD 0%, #E9EEFC 52%, #EEF2FB 100%);
+  --band-wash:
+    radial-gradient(ellipse 60% 100% at 8% 0%, rgba(167, 139, 250, 0.16), transparent 65%),
+    radial-gradient(ellipse 62% 95% at 92% 100%, rgba(37, 99, 235, 0.16), transparent 65%),
+    linear-gradient(135deg, #F2F3FD 0%, #E5ECFB 58%, #EAEFF9 100%);
+  --subtle-wash:
+    radial-gradient(ellipse 68% 72% at 96% 18%, rgba(129, 140, 248, 0.12), transparent 68%),
+    radial-gradient(ellipse 52% 64% at 4% 86%, rgba(59, 130, 246, 0.1), transparent 68%),
+    linear-gradient(180deg, #E7ECFA 0%, #EEF2FB 100%);
+  --hero-grid-line: rgba(37, 99, 235, 0.065);
+  --orbital-line: rgba(37, 99, 235, 0.22);
+  --orbital-line-soft: rgba(99, 102, 241, 0.12);
+  --hero-image-scrim: linear-gradient(to top, rgba(11, 20, 38, 0.24), transparent 55%);
   --modal-backdrop: rgba(11, 20, 38, 0.56);
 
-  --preview-grad-from: #E8EEF7;
-  --preview-grad-via: #F4F7FB;
-  --preview-grad-to: #E3ECFA;
-  --preview-dot-color: #CBD5E1;
+  --preview-grad-from: #E5ECFA;
+  --preview-grad-via: #F3F5FD;
+  --preview-grad-to: #DFE8FB;
+  --preview-dot-color: #BFCDE8;
 
-  --shadow-card: 0 12px 30px -18px rgba(15, 23, 42, 0.16);
-  --shadow-card-hover: 0 18px 36px -18px rgba(37, 99, 235, 0.22);
+  --shadow-card: 0 12px 30px -18px rgba(30, 58, 138, 0.16);
+  --shadow-card-hover: 0 18px 36px -18px rgba(37, 99, 235, 0.24);
   --shadow-modal: 0 28px 64px -20px rgba(15, 23, 42, 0.28);
-  --shadow-cta: 0 10px 24px -10px rgba(37, 99, 235, 0.45);
+  --shadow-cta: 0 10px 24px -10px rgba(37, 99, 235, 0.48);
 }
 
 .dark {
@@ -118,15 +135,32 @@
   --status-error-text: #FCA5A5;
 
   --glass-bg-solid: #111E33;
-  --glass-bg: rgba(17, 30, 51, 0.72);
+  --glass-bg: rgba(17, 30, 51, 0.74);
   --glass-nav-bg-solid: #080F1D;
-  --glass-nav-bg: rgba(8, 15, 29, 0.78);
+  --glass-nav-bg: rgba(8, 15, 29, 0.8);
   --glass-switcher-bg: rgba(17, 30, 51, 0.85);
-  --glass-card-highlight: linear-gradient(145deg, rgba(25, 42, 67, 0.82), rgba(17, 30, 51, 0.66));
+  --glass-card-highlight: linear-gradient(145deg, rgba(25, 42, 67, 0.84), rgba(17, 30, 51, 0.68));
 
-  --hero-gradient-a: rgba(37, 99, 235, 0.32);
-  --hero-gradient-b: rgba(99, 102, 241, 0.22);
-  --hero-grid-line: rgba(148, 163, 184, 0.07);
+  /* Dark mode atmospheric navy -> indigo -> electric blue lighting */
+  --hero-gradient-a: rgba(37, 99, 235, 0.34);
+  --hero-gradient-b: rgba(99, 102, 241, 0.24);
+  --hero-gradient-c: rgba(139, 92, 246, 0.14);
+  --hero-wash:
+    radial-gradient(ellipse 70% 60% at 14% 12%, rgba(99, 102, 241, 0.22), transparent 62%),
+    radial-gradient(ellipse 68% 58% at 86% 16%, rgba(37, 99, 235, 0.28), transparent 62%),
+    radial-gradient(ellipse 52% 48% at 50% 90%, rgba(79, 70, 229, 0.14), transparent 72%),
+    linear-gradient(180deg, #091224 0%, #0A162D 54%, #080F1D 100%);
+  --band-wash:
+    radial-gradient(ellipse 58% 95% at 8% 0%, rgba(99, 102, 241, 0.16), transparent 65%),
+    radial-gradient(ellipse 62% 95% at 92% 100%, rgba(37, 99, 235, 0.18), transparent 65%),
+    linear-gradient(135deg, #0B152B 0%, #0D1B36 58%, #0B1426 100%);
+  --subtle-wash:
+    radial-gradient(ellipse 64% 72% at 95% 20%, rgba(99, 102, 241, 0.11), transparent 68%),
+    radial-gradient(ellipse 52% 62% at 5% 84%, rgba(37, 99, 235, 0.1), transparent 68%),
+    linear-gradient(180deg, #0B1426 0%, #080F1D 100%);
+  --hero-grid-line: rgba(147, 197, 253, 0.068);
+  --orbital-line: rgba(96, 165, 250, 0.16);
+  --orbital-line-soft: rgba(129, 140, 248, 0.09);
   --hero-image-scrim: linear-gradient(to top, rgba(8, 15, 29, 0.62), transparent 55%, rgba(8, 15, 29, 0.18));
   --modal-backdrop: rgba(3, 7, 18, 0.78);
 
@@ -306,13 +340,34 @@ html.theme-transition .form-textarea {
     }
   }
 
+  .hero-atmosphere {
+    background-image: var(--hero-wash);
+  }
+
+  .section-band-atmosphere {
+    background-image: var(--band-wash);
+  }
+
+  .section-subtle-wash {
+    background-image: var(--subtle-wash);
+  }
+
   .hero-grid-surface {
     background-image:
       linear-gradient(to right, var(--hero-grid-line) 1px, transparent 1px),
       linear-gradient(to bottom, var(--hero-grid-line) 1px, transparent 1px);
     background-size: 48px 48px;
-    mask-image: radial-gradient(ellipse 80% 70% at 50% 28%, #000 35%, transparent 100%);
-    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 28%, #000 35%, transparent 100%);
+    mask-image: radial-gradient(ellipse 84% 76% at 50% 34%, #000 35%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 84% 76% at 50% 34%, #000 35%, transparent 100%);
+  }
+
+  .band-grid-surface {
+    background-image:
+      linear-gradient(to right, var(--hero-grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--hero-grid-line) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 88% 92% at 50% 50%, #000 20%, transparent 96%);
+    -webkit-mask-image: radial-gradient(ellipse 88% 92% at 50% 50%, #000 20%, transparent 96%);
   }
 
   .hero-orb-blue {
@@ -325,8 +380,13 @@ html.theme-transition .form-textarea {
     animation: ambient-drift-b 20s ease-in-out infinite alternate;
   }
 
+  .hero-orb-lavender {
+    background: radial-gradient(circle, var(--hero-gradient-c) 0%, transparent 72%);
+    animation: ambient-drift-b 24s ease-in-out infinite alternate;
+  }
+
   .cta-ambient-glow {
-    background: radial-gradient(ellipse at center, var(--hero-gradient-a), var(--hero-gradient-b) 45%, transparent 74%);
+    background: radial-gradient(ellipse at center, var(--hero-gradient-a), var(--hero-gradient-b) 44%, var(--hero-gradient-c) 62%, transparent 78%);
   }
 
   /* Buttons */
@@ -740,6 +800,7 @@ html.theme-transition .form-textarea {
   .hero-enter,
   .hero-orb-blue,
   .hero-orb-indigo,
+  .hero-orb-lavender,
   .modal-backdrop,
   .modal-panel,
   .drawer-enter {

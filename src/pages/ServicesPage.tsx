@@ -1,5 +1,6 @@
 import { ArrowRight, Check } from 'lucide-react';
 import { useEffect } from 'react';
+import { OrbitalPattern } from '../components/OrbitalPattern.tsx';
 import { Seo } from '../components/Seo.tsx';
 import { servicesList } from '../data/siteConfig.ts';
 import { Link } from '../lib/router.tsx';
@@ -23,8 +24,10 @@ export function ServicesPage() {
         path="/services"
       />
 
-      <section className="border-b border-border-subtle bg-bg-secondary py-14 md:py-20">
-        <div className="container-studio">
+      <section className="section-band-atmosphere relative overflow-hidden border-b border-border-subtle py-14 md:py-20">
+        <div aria-hidden="true" className="band-grid-surface pointer-events-none absolute inset-0" />
+        <OrbitalPattern variant="band" />
+        <div className="container-studio relative">
           <div className="max-w-3xl">
             <p className="eyebrow-label">Creative Services</p>
             <h1 className="mt-3 page-heading">
@@ -122,7 +125,7 @@ export function ServicesPage() {
         </div>
       </section>
 
-      <section className="border-t border-border-subtle bg-bg-secondary py-16 md:py-20">
+      <section className="section-subtle-wash border-t border-border-subtle py-16 md:py-20">
         <div className="container-studio text-center">
           <h2 className="section-heading">Not sure which service fits best?</h2>
           <p className="mx-auto mt-3 max-w-xl text-[15px] text-text-secondary md:text-base">

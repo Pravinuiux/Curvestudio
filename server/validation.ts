@@ -16,7 +16,7 @@ export interface ValidationResult {
     product_id: string | null;
     service_type: string | null;
     budget: string | null;
-    message: string;
+    message: string | null;
   };
   isSpam?: boolean;
 }
@@ -93,13 +93,7 @@ export function validateEnquiryPayload(body: unknown): ValidationResult {
     }
   } else {
     if (phone && !PHONE_RE.test(phone)) {
-      errors.phone = 'Please enter a valid phone number.';
-    }
-    if (!service_type) {
-      errors.service_type = 'Please choose the service you are looking for.';
-    }
-    if (message.length < 10) {
-      errors.message = 'Please tell us a little about your project (at least 10 characters).';
+      errors.phone = 'Please enter a valid phone or WhatsApp number.';
     }
   }
 
@@ -119,7 +113,7 @@ export function validateEnquiryPayload(body: unknown): ValidationResult {
       product_id: product_id || null,
       service_type: service_type || null,
       budget: budget || null,
-      message,
+      message: message || null,
     },
   };
 }

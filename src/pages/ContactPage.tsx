@@ -6,8 +6,9 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
+import { OrbitalPattern } from '../components/OrbitalPattern.tsx';
 import { Seo } from '../components/Seo.tsx';
-import { budgetRanges, servicesList, siteConfig } from '../data/siteConfig.ts';
+import { servicesList, siteConfig } from '../data/siteConfig.ts';
 import { useRouter } from '../lib/router.tsx';
 
 export function ContactPage() {
@@ -16,8 +17,7 @@ export function ContactPage() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [businessName, setBusinessName] = useState('');
-  const [serviceType, setServiceType] = useState(servicesList[0].title);
-  const [budget, setBudget] = useState('');
+  const [serviceType, setServiceType] = useState('');
   const [message, setMessage] = useState('');
   const [websiteUrl, setWebsiteUrl] = useState(''); // honeypot
 
@@ -48,12 +48,6 @@ export function ContactPage() {
     if (phone.trim() && !/^[+\d()\s-]{6,24}$/.test(phone.trim())) {
       next.phone = 'Please enter a valid phone or WhatsApp number.';
     }
-    if (!serviceType.trim()) {
-      next.service_type = 'Please select the service required.';
-    }
-    if (message.trim().length < 10) {
-      next.message = 'Please describe your project (at least 10 characters).';
-    }
     return next;
   };
 
@@ -75,8 +69,7 @@ export function ContactPage() {
           email: email.trim(),
           phone: phone.trim(),
           business_name: businessName.trim(),
-          service_type: serviceType,
-          budget: budget.trim(),
+          service_type: serviceType.trim(),
           message: message.trim(),
           website_url: websiteUrl,
         }),
@@ -98,7 +91,7 @@ export function ContactPage() {
       setEmail('');
       setPhone('');
       setBusinessName('');
-      setBudget('');
+      setServiceType('');
       setMessage('');
       setErrors({});
     } catch {
@@ -121,8 +114,10 @@ export function ContactPage() {
         path="/contact"
       />
 
-      <section className="border-b border-border-subtle bg-bg-secondary py-14 md:py-20">
-        <div className="container-studio">
+      <section className="section-band-atmosphere relative overflow-hidden border-b border-border-subtle py-14 md:py-20">
+        <div aria-hidden="true" className="band-grid-surface pointer-events-none absolute inset-0" />
+        <OrbitalPattern variant="band" />
+        <div className="container-studio relative">
           <div className="max-w-2xl">
             <p className="eyebrow-label">Contact</p>
             <h1 className="mt-3 page-heading">Let&apos;s talk about your project</h1>
@@ -220,7 +215,8 @@ export function ContactPage() {
 
                     <div>
                       <label htmlFor="contact-phone" className="form-label">
-                        Phone / WhatsApp
+                        Phone / WhatsApp{' '}
+                        <span className="font-normal text-text-muted">(optional)</span>
                       </label>
                       <input
                         id="contact-phone"
@@ -236,30 +232,32 @@ export function ContactPage() {
 
                     <div>
                       <label htmlFor="contact-business" className="form-label">
-                        Business name
+                        Business name{' '}
+                        <span className="font-normal text-text-muted">(optional)</span>
                       </label>
                       <input
                         id="contact-business"
                         type="text"
                         value={businessName}
                         onChange={(e) => setBusinessName(e.target.value)}
-                        placeholder="Optional"
+                        placeholder="Your company or studio"
                         className="form-input mt-1.5"
                       />
                     </div>
 
-                    <div>
+                    <div className="sm:col-span-2">
                       <label htmlFor="contact-service" className="form-label">
-                        Service required <span className="text-error">*</span>
+                        Service required{' '}
+                        <span className="font-normal text-text-muted">(optional)</span>
                       </label>
                       <select
                         id="contact-service"
-                        required
                         value={serviceType}
                         onChange={(e) => setServiceType(e.target.value)}
                         aria-invalid={Boolean(errors.service_type)}
                         className="form-select mt-1.5"
                       >
+                        <option value="">Select a service (optional)</option>
                         {servicesList.map((s) => (
                           <option key={s.id} value={s.title}>
                             {s.title}
@@ -274,39 +272,19 @@ export function ContactPage() {
                         <p className="field-error">{errors.service_type}</p>
                       )}
                     </div>
-
-                    <div>
-                      <label htmlFor="contact-budget" className="form-label">
-                        Project budget{' '}
-                        <span className="font-normal text-text-muted">(optional)</span>
-                      </label>
-                      <select
-                        id="contact-budget"
-                        value={budget}
-                        onChange={(e) => setBudget(e.target.value)}
-                        className="form-select mt-1.5"
-                      >
-                        <option value="">Select a range</option>
-                        {budgetRanges.map((range) => (
-                          <option key={range} value={range}>
-                            {range}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
                   </div>
 
                   <div>
                     <label htmlFor="contact-message" className="form-label">
-                      Project details <span className="text-error">*</span>
+                      Project details{' '}
+                      <span className="font-normal text-text-muted">(optional)</span>
                     </label>
                     <textarea
                       id="contact-message"
                       rows={5}
-                      required
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Tell us about your goals, timeline, and anything else that would help us understand your project."
+                      placeholder="Share your goals, timeline, or anything helpful—or leave blank and we'll follow up by email."
                       aria-invalid={Boolean(errors.message)}
                       className="form-textarea mt-1.5"
                     />

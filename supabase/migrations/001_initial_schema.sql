@@ -70,10 +70,14 @@ create table if not exists public.enquiries (
   product_name_snapshot text check (product_name_snapshot is null or char_length(product_name_snapshot) <= 140),
   service_type text check (service_type is null or char_length(service_type) <= 120),
   budget text check (budget is null or char_length(budget) <= 80),
-  message text not null check (char_length(trim(message)) between 5 and 3000),
+  message text check (message is null or char_length(trim(message)) <= 3000),
   status text not null default 'new' check (status in ('new', 'reviewing', 'replied', 'closed')),
   email_notified boolean not null default false,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  constraint chk_enquiries_message_by_type check (
+    enquiry_type = 'project_enquiry'
+    or (message is not null and char_length(trim(message)) >= 5)
+  )
 );
 
 create index if not exists idx_enquiries_created_at on public.enquiries (created_at desc);

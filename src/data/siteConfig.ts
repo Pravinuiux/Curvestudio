@@ -187,11 +187,3 @@ export const servicesList: ServiceItem[] = [
     ],
   },
 ];
-
-export const budgetRanges = [
-  'Under ₹25,000',
-  '₹25,000 – ₹75,000',
-  '₹75,000 – ₹1,50,000',
-  '₹1,50,000+',
-  'Not sure yet',
-];

@@ -1,4 +1,5 @@
 import { ArrowLeft } from 'lucide-react';
+import { OrbitalPattern } from '../components/OrbitalPattern.tsx';
 import { Seo } from '../components/Seo.tsx';
 import { siteConfig } from '../data/siteConfig.ts';
 import { Link } from '../lib/router.tsx';
@@ -12,8 +13,10 @@ export function PrivacyPage() {
         path="/privacy"
       />
 
-      <section className="border-b border-border-subtle bg-bg-secondary py-14 md:py-20">
-        <div className="container-studio">
+      <section className="section-band-atmosphere relative overflow-hidden border-b border-border-subtle py-14 md:py-20">
+        <div aria-hidden="true" className="band-grid-surface pointer-events-none absolute inset-0" />
+        <OrbitalPattern variant="band" />
+        <div className="container-studio relative">
           <Link
             to="/"
             className="inline-flex items-center gap-1.5 text-sm font-medium text-text-secondary transition-colors hover:text-brand-accent"
@@ -39,7 +42,7 @@ export function PrivacyPage() {
               When you submit a website purchase enquiry or a general project enquiry, we
               collect the details you enter—such as your full name, email address, phone or
               WhatsApp number, business name (if provided), selected service or website
-              product, budget range, and project message.
+              product, and any project details you choose to share.
             </p>
           </div>
 

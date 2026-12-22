@@ -1,5 +1,6 @@
 import { AlertCircle, RefreshCw, Search, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { OrbitalPattern } from '../components/OrbitalPattern.tsx';
 import { ProductCard } from '../components/ProductCard.tsx';
 import { Seo } from '../components/Seo.tsx';
 import { useRouter } from '../lib/router.tsx';
@@ -103,8 +104,10 @@ export function ProductsPage() {
         path={activeFilter === 'all' ? '/products' : `/products?category=${activeFilter}`}
       />
 
-      <section className="border-b border-border-subtle bg-bg-secondary py-14 md:py-20">
-        <div className="container-studio">
+      <section className="section-band-atmosphere relative overflow-hidden border-b border-border-subtle py-14 md:py-20">
+        <div aria-hidden="true" className="band-grid-surface pointer-events-none absolute inset-0" />
+        <OrbitalPattern variant="band" />
+        <div className="container-studio relative">
           <div className="max-w-3xl">
             <p className="eyebrow-label">Digital Products</p>
             <h1 className="mt-3 page-heading">Explore ready-made digital products</h1>
