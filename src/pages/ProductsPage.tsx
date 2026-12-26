@@ -1,6 +1,5 @@
 import { AlertCircle, RefreshCw, Search, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { OrbitalPattern } from '../components/OrbitalPattern.tsx';
 import { ProductCard } from '../components/ProductCard.tsx';
 import { Seo } from '../components/Seo.tsx';
 import { useRouter } from '../lib/router.tsx';
@@ -104,16 +103,16 @@ export function ProductsPage() {
         path={activeFilter === 'all' ? '/products' : `/products?category=${activeFilter}`}
       />
 
-      <section className="section-band-atmosphere relative overflow-hidden border-b border-border-subtle py-14 md:py-20">
-        <div aria-hidden="true" className="band-grid-surface pointer-events-none absolute inset-0" />
-        <OrbitalPattern variant="band" />
-        <div className="container-studio relative">
+      <section className="inner-band-cobalt border-b border-black/15 py-16 md:py-24">
+        <div className="container-studio">
           <div className="max-w-3xl">
-            <p className="eyebrow-label">Digital Products</p>
-            <h1 className="mt-3 page-heading">Explore ready-made digital products</h1>
-            <p className="mt-4 text-[15px] leading-relaxed text-text-secondary md:text-lg">
-              Ready-made websites, mobile apps, books, and printables designed with restraint
-              and distributed through verified platforms.
+            <p className="font-mono text-xs font-medium text-[#CCFF00]">Digital Products</p>
+            <h1 className="mt-3 page-heading text-white">
+              Ready-made products built to launch fast
+            </h1>
+            <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-white/88 md:text-lg">
+              Business websites, mobile apps, books, and printables crafted by Curve Studio
+              and delivered through verified platforms.
             </p>
           </div>
 
@@ -121,7 +120,7 @@ export function ProductsPage() {
             <div
               role="tablist"
               aria-label="Filter products by category"
-              className="flex flex-wrap items-center gap-1 rounded-xl border border-border-subtle bg-bg-primary p-1 w-fit"
+              className="flex w-fit flex-wrap items-center gap-1 rounded-full border border-white/25 bg-black/25 p-1.5"
             >
               {filters.map((filter) => {
                 const selected = activeFilter === filter.value;
@@ -132,10 +131,10 @@ export function ProductsPage() {
                     role="tab"
                     aria-selected={selected}
                     onClick={() => handleFilterChange(filter.value)}
-                    className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 min-h-[40px] ${
+                    className={`min-h-[40px] rounded-full px-4 py-2 font-display text-sm font-semibold transition-all whitespace-nowrap shrink-0 ${
                       selected
-                        ? 'bg-brand-primary text-on-brand shadow-sm'
-                        : 'text-text-secondary hover:bg-surface-primary hover:text-text-primary'
+                        ? 'bg-[#CCFF00] text-[#0A0A0B]'
+                        : 'text-white/85 hover:bg-white/15 hover:text-white'
                     }`}
                   >
                     {filter.label}
@@ -144,10 +143,10 @@ export function ProductsPage() {
               })}
             </div>
 
-            <div className="relative w-full md:w-72">
+            <div className="relative w-full md:w-80">
               <Search
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"
+                className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"
               />
               <input
                 type="search"
@@ -155,7 +154,7 @@ export function ProductsPage() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search products"
                 aria-label="Search products"
-                className="form-input rounded-full pl-10 pr-10"
+                className="form-input rounded-full border-transparent bg-surface-primary pl-11 pr-10 text-text-primary shadow-md"
               />
               {query && (
                 <button

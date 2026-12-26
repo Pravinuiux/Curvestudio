@@ -6,7 +6,6 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
-import { OrbitalPattern } from '../components/OrbitalPattern.tsx';
 import { Seo } from '../components/Seo.tsx';
 import { servicesList, siteConfig } from '../data/siteConfig.ts';
 import { useRouter } from '../lib/router.tsx';
@@ -114,16 +113,17 @@ export function ContactPage() {
         path="/contact"
       />
 
-      <section className="section-band-atmosphere relative overflow-hidden border-b border-border-subtle py-14 md:py-20">
-        <div aria-hidden="true" className="band-grid-surface pointer-events-none absolute inset-0" />
-        <OrbitalPattern variant="band" />
-        <div className="container-studio relative">
-          <div className="max-w-2xl">
-            <p className="eyebrow-label">Contact</p>
-            <h1 className="mt-3 page-heading">Let&apos;s talk about your project</h1>
-            <p className="mt-4 text-[15px] leading-relaxed text-text-secondary md:text-lg">
-              Share a few details about what you need and our team will respond with next
-              steps.
+      <section className="inner-band-black border-b border-white/12 py-16 md:py-24">
+        <div className="container-studio">
+          <div className="max-w-3xl">
+            <p className="font-mono text-xs font-medium text-[#CCFF00]">Contact</p>
+            <h1 className="mt-3 page-heading text-[#F7F6F2]">
+              Let&apos;s talk about your{' '}
+              <span className="text-[#EC008C]">next big thing.</span>
+            </h1>
+            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[#C8C8D0] md:text-lg">
+              Drop your name and email—everything else is optional. We&apos;ll reply with
+              clear next steps.
             </p>
           </div>
         </div>

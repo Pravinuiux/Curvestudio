@@ -1,5 +1,5 @@
 import { Menu, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useRouter } from '../lib/router.tsx';
 import { BrandLogo } from './BrandLogo.tsx';
 import { ThemeSwitcher } from './ThemeSwitcher.tsx';
@@ -15,9 +15,39 @@ const navItems = [
 export function Navbar() {
   const { pathname } = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const progressRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let rafId = 0;
+
+    const updateProgress = () => {
+      const bar = progressRef.current;
+      if (bar) {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - window.innerHeight;
+        const ratio = max > 0 ? Math.min(Math.max(window.scrollY / max, 0), 1) : 0;
+        bar.style.transform = `scaleX(${ratio})`;
+      }
+      rafId = 0;
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateProgress);
+    };
+
+    updateProgress();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, [pathname]);
 
   useEffect(() => {
@@ -35,17 +65,17 @@ export function Navbar() {
   };
 
   return (
-    <header className="glass-nav sticky top-0 z-40 border-b border-border-subtle">
+    <header className="agency-nav sticky top-0 z-40 border-b border-border-subtle">
       <div className="container-studio flex h-16 items-center justify-between gap-4 lg:gap-8">
-        {/* Brand logo */}
+        {/* Zone 1: Brand logo */}
         <Link to="/" aria-label="Curve Studio home" className="shrink-0">
           <BrandLogo />
         </Link>
 
-        {/* Primary navigation */}
+        {/* Zone 2: Clean single-line navigation links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-5 lg:gap-7"
+          className="hidden md:flex items-center gap-6 lg:gap-8"
         >
           {navItems.map((item) => {
             const active = isActive(item.to);
@@ -62,7 +92,7 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Actions: Theme switcher + CTA + Mobile menu toggle */}
+        {/* Zone 3: Theme switcher + bold CTA + mobile drawer toggle */}
         <div className="flex items-center gap-2.5 shrink-0">
           <div className="hidden lg:flex">
             <ThemeSwitcher />
@@ -70,7 +100,7 @@ export function Navbar() {
 
           <Link
             to="/contact"
-            className="btn-primary hidden sm:inline-flex text-sm px-5 py-2 min-h-[40px]"
+            className="btn-primary hidden sm:inline-flex min-h-[40px] px-5 py-2 text-sm"
           >
             Let&apos;s Talk
           </Link>
@@ -81,56 +111,68 @@ export function Navbar() {
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-drawer"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-border-subtle bg-surface-primary text-text-primary transition-colors hover:border-border-default hover:bg-surface-elevated lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border-default bg-surface-primary text-text-primary transition-colors hover:border-[#EC008C] hover:text-[#EC008C] lg:hidden"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Responsive mobile & tablet drawer */}
+      {/* Bold full-width mobile & tablet navigation drawer */}
       {menuOpen && (
         <div
           id="mobile-nav-drawer"
-          className="drawer-enter border-t border-border-subtle bg-bg-secondary lg:hidden"
+          className="drawer-enter border-t border-border-subtle bg-bg-primary lg:hidden"
         >
           <nav
             aria-label="Mobile navigation"
-            className="container-studio flex flex-col gap-1 py-4"
+            className="container-studio flex flex-col gap-1 py-6"
           >
-            <div className="md:hidden flex flex-col gap-1">
-              {navItems.map((item) => {
+            <div className="md:hidden flex flex-col divide-y divide-border-subtle border-y border-border-subtle">
+              {navItems.map((item, idx) => {
                 const active = isActive(item.to);
                 return (
                   <Link
                     key={item.to}
                     to={item.to}
                     aria-current={active ? 'page' : undefined}
-                    className={`flex min-h-[44px] items-center rounded-xl px-4 text-base font-medium transition-colors ${
+                    className={`flex min-h-[56px] items-center justify-between px-1 font-display text-2xl font-bold tracking-[-0.03em] transition-colors ${
                       active
-                        ? 'bg-surface-elevated text-brand-accent'
-                        : 'text-text-secondary hover:bg-surface-primary hover:text-text-primary'
+                        ? 'text-[#EC008C]'
+                        : 'text-text-primary hover:text-[#EC008C]'
                     }`}
                   >
-                    {item.label}
+                    <span>{item.label}</span>
+                    <span className="font-mono text-xs font-medium text-text-muted tabular-nums">
+                      0{idx + 1}
+                    </span>
                   </Link>
                 );
               })}
             </div>
 
-            <div className="mt-2 pt-3 md:mt-0 md:pt-1 md:border-t-0 border-t border-border-subtle">
-              <p className="mb-2 px-1 text-xs font-medium text-text-muted">Appearance</p>
+            <div className="mt-4 pt-2 md:mt-0 md:pt-1">
+              <p className="mb-2 px-1 font-mono text-[11px] font-medium text-text-muted">
+                Appearance
+              </p>
               <ThemeSwitcher showLabels />
             </div>
 
-            <div className="mt-3 border-t border-border-subtle pt-3 sm:hidden">
-              <Link to="/contact" className="btn-primary w-full justify-center">
+            <div className="mt-5 sm:hidden">
+              <Link to="/contact" className="btn-primary w-full justify-center min-h-[48px]">
                 Let&apos;s Talk
               </Link>
             </div>
           </nav>
         </div>
       )}
+
+      {/* Tri-tone scroll progress rail */}
+      <div
+        ref={progressRef}
+        aria-hidden="true"
+        className="scroll-progress-bar"
+      />
     </header>
   );
 }

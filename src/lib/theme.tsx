@@ -58,7 +58,7 @@ function applyThemeToDom(mode: ThemeMode, resolved: ResolvedTheme, animate = fal
 
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute('content', resolved === 'dark' ? '#080F1D' : '#EEF2FB');
+    meta.setAttribute('content', resolved === 'dark' ? '#0A0A0B' : '#F7F6F2');
   }
 }
 
