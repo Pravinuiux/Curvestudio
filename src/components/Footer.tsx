@@ -2,6 +2,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { servicesList, siteConfig } from '../data/siteConfig.ts';
 import { Link } from '../lib/router.tsx';
 import { BrandLogo } from './BrandLogo.tsx';
+import { ThemeSwitcher } from './ThemeSwitcher.tsx';
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -9,206 +10,157 @@ export function Footer() {
   const hasConfiguredSocial = siteConfig.social.length > 0;
 
   return (
-    <footer className="chapter-black border-t border-white/12">
-      <div className="container-studio py-16 md:py-22">
-        {/* Bold closing brand statement */}
-        <div className="flex flex-col justify-between gap-8 border-b border-white/12 pb-12 lg:flex-row lg:items-end">
-          <div>
+    <footer className="border-t border-border-subtle bg-bg-secondary">
+      <div className="container-studio py-16 md:py-20">
+        <div className="grid grid-cols-1 gap-12 border-b border-border-subtle pb-14 lg:grid-cols-12">
+          {/* Brand Summary */}
+          <div className="lg:col-span-5">
             <Link to="/" aria-label="Curve Studio home" className="inline-flex">
-              <span className="inline-flex items-center gap-3">
-                <img
-                  src="/assets/aistudio/Cromatic_Curve_Posters-03_d2194a77.png"
-                  alt="Curve Studio logo"
-                  width={36}
-                  height={36}
-                  decoding="async"
-                  className="h-9 w-9 shrink-0 rounded-full object-contain ring-1 ring-white/20"
-                />
-                <span className="font-mono text-xs font-medium tracking-[0.06em] text-[#C8C8D0]">
-                  {siteConfig.domain}
-                </span>
-              </span>
+              <BrandLogo />
             </Link>
-            <p className="mt-5 font-display text-[clamp(2.5rem,7vw,6rem)] font-bold leading-[0.9] tracking-[-0.045em] text-[#F7F6F2]">
-              Curve Studio<span className="text-[#EC008C]">.</span>
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-text-secondary">
+              Digital creative studio and digital products platform crafting brands,
+              websites, mobile apps, books, and printables.
             </p>
+            <div className="mt-6">
+              <Link to="/contact" className="btn-primary">
+                Start a project
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
 
-          <div className="flex flex-col items-start gap-4 lg:items-end">
-            <p className="max-w-sm text-sm leading-relaxed text-[#C8C8D0] lg:text-right">
-              Digital creative studio and digital products platform turning ambitious ideas
-              into websites, mobile apps, books, and printables.
-            </p>
-            <Link to="/contact" className="btn-volt">
-              Start a project
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </div>
-
-        {/* Structured sitemap columns */}
-        <div className="mt-12 grid grid-cols-2 gap-10 md:grid-cols-4">
-          <div>
-            <h3 className="font-mono text-xs font-medium text-[#CCFF00]">Navigate</h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-[#C8C8D0]">
-              <li>
-                <Link to="/" className="transition-colors hover:text-[#EC008C]">
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link to="/products" className="transition-colors hover:text-[#EC008C]">
-                  Products
-                </Link>
-              </li>
-              <li>
-                <Link to="/services" className="transition-colors hover:text-[#EC008C]">
-                  Services
-                </Link>
-              </li>
-              <li>
-                <Link to="/about" className="transition-colors hover:text-[#EC008C]">
-                  About
-                </Link>
-              </li>
-              <li>
-                <Link to="/contact" className="transition-colors hover:text-[#EC008C]">
-                  Contact
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-mono text-xs font-medium text-[#CCFF00]">Products</h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-[#C8C8D0]">
-              <li>
-                <Link
-                  to="/products?category=websites"
-                  className="transition-colors hover:text-[#EC008C]"
-                >
-                  Websites
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/products?category=mobile-apps"
-                  className="transition-colors hover:text-[#EC008C]"
-                >
-                  Mobile Apps
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/products?category=books"
-                  className="transition-colors hover:text-[#EC008C]"
-                >
-                  Books
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/products?category=printables"
-                  className="transition-colors hover:text-[#EC008C]"
-                >
-                  Printables
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-mono text-xs font-medium text-[#CCFF00]">Services</h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-[#C8C8D0]">
-              {servicesList.slice(0, 4).map((service) => (
-                <li key={service.id}>
-                  <Link
-                    to={`/services#${service.id}`}
-                    className="transition-colors hover:text-[#EC008C]"
-                  >
-                    {service.title}
+          {/* Navigation Columns */}
+          <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-7">
+            <div>
+              <h3 className="font-display text-xs font-semibold text-text-primary">
+                Navigation
+              </h3>
+              <ul className="mt-4 space-y-2.5 text-sm text-text-secondary">
+                <li>
+                  <Link to="/" className="transition-colors hover:text-text-primary">
+                    Home
                   </Link>
                 </li>
-              ))}
-              <li>
-                <Link to="/services" className="text-[#FF4DB4] transition-colors hover:underline">
-                  All services
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-mono text-xs font-medium text-[#CCFF00]">Connect</h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-[#C8C8D0]">
-              {hasConfiguredEmail ? (
                 <li>
-                  <a
-                    href={`mailto:${siteConfig.contact.email}`}
-                    className="break-all transition-colors hover:text-[#EC008C]"
-                  >
-                    {siteConfig.contact.email}
-                  </a>
-                </li>
-              ) : (
-                <li className="text-xs leading-relaxed text-[#A3A3B0]">
-                  Reach the studio anytime through the{' '}
-                  <Link to="/contact" className="text-[#FF4DB4] hover:underline">
-                    contact form
+                  <Link to="/products" className="transition-colors hover:text-text-primary">
+                    Works
                   </Link>
-                  .
                 </li>
-              )}
-
-              {siteConfig.contact.whatsappUrl && (
                 <li>
-                  <a
-                    href={siteConfig.contact.whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 transition-colors hover:text-[#EC008C]"
-                  >
-                    WhatsApp
-                    <ArrowUpRight className="h-3.5 w-3.5 text-[#92929E]" />
-                  </a>
+                  <Link to="/services" className="transition-colors hover:text-text-primary">
+                    Services
+                  </Link>
                 </li>
-              )}
+                <li>
+                  <Link to="/about" className="transition-colors hover:text-text-primary">
+                    About
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/contact" className="transition-colors hover:text-text-primary">
+                    Contact
+                  </Link>
+                </li>
+              </ul>
+            </div>
 
-              {hasConfiguredSocial &&
-                siteConfig.social.map((item) => (
-                  <li key={item.label}>
-                    <a
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 transition-colors hover:text-[#EC008C]"
+            <div>
+              <h3 className="font-display text-xs font-semibold text-text-primary">
+                Services
+              </h3>
+              <ul className="mt-4 space-y-2.5 text-sm text-text-secondary">
+                {servicesList.slice(0, 4).map((service) => (
+                  <li key={service.id}>
+                    <Link
+                      to={`/services#${service.id}`}
+                      className="transition-colors hover:text-text-primary"
                     >
-                      {item.label}
-                      <ArrowUpRight className="h-3.5 w-3.5 text-[#92929E]" />
-                    </a>
+                      {service.title}
+                    </Link>
                   </li>
                 ))}
-            </ul>
+                <li>
+                  <Link
+                    to="/services"
+                    className="text-brand-accent transition-colors hover:underline"
+                  >
+                    All services
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div className="col-span-2 sm:col-span-1">
+              <h3 className="font-display text-xs font-semibold text-text-primary">
+                Connect
+              </h3>
+              <ul className="mt-4 space-y-2.5 text-sm text-text-secondary">
+                {hasConfiguredEmail ? (
+                  <li>
+                    <a
+                      href={`mailto:${siteConfig.contact.email}`}
+                      className="break-all transition-colors hover:text-text-primary"
+                    >
+                      {siteConfig.contact.email}
+                    </a>
+                  </li>
+                ) : (
+                  <li className="text-xs leading-relaxed text-text-muted">
+                    Send enquiries anytime through the{' '}
+                    <Link to="/contact" className="text-brand-accent hover:underline">
+                      contact page
+                    </Link>
+                    .
+                  </li>
+                )}
+
+                {siteConfig.contact.whatsappUrl && (
+                  <li>
+                    <a
+                      href={siteConfig.contact.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 transition-colors hover:text-text-primary"
+                    >
+                      WhatsApp
+                      <ArrowUpRight className="h-3.5 w-3.5 text-text-muted" />
+                    </a>
+                  </li>
+                )}
+
+                {hasConfiguredSocial &&
+                  siteConfig.social.map((item) => (
+                    <li key={item.label}>
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 transition-colors hover:text-text-primary"
+                      >
+                        {item.label}
+                        <ArrowUpRight className="h-3.5 w-3.5 text-text-muted" />
+                      </a>
+                    </li>
+                  ))}
+              </ul>
+            </div>
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-3 border-t border-white/12 pt-6 text-xs text-[#92929E] sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <span className="hidden sm:inline-flex">
-              <BrandLogo size="sm" showWordmark={false} />
-            </span>
+        {/* Bottom Copyright & Appearance Row */}
+        <div className="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-text-muted">
             <p>
               © {year} {siteConfig.brandName}. All rights reserved.
             </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-6">
-            <Link to="/privacy" className="transition-colors hover:text-white">
+            <Link to="/privacy" className="transition-colors hover:text-text-primary">
               Privacy Policy
             </Link>
-            <Link to="/contact" className="transition-colors hover:text-white">
-              Contact
-            </Link>
+            <span>{siteConfig.domain}</span>
           </div>
+
+          <ThemeSwitcher />
         </div>
       </div>
     </footer>

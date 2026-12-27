@@ -12,17 +12,17 @@ export function PrivacyPage() {
         path="/privacy"
       />
 
-      <section className="inner-band-black border-b border-white/12 py-14 md:py-20">
+      <section className="section-band-tinted border-b border-border-subtle py-14 backdrop-blur-md md:py-20">
         <div className="container-studio">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#C8C8D0] transition-colors hover:text-[#CCFF00]"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-text-secondary transition-colors hover:text-brand-primary"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to home
           </Link>
-          <h1 className="mt-5 page-heading text-[#F7F6F2]">Privacy Policy</h1>
-          <p className="mt-3 max-w-2xl text-sm text-[#C8C8D0] md:text-base">
+          <h1 className="mt-5 page-heading text-text-primary">Privacy Policy</h1>
+          <p className="mt-3 max-w-2xl text-sm text-text-secondary md:text-base">
             Overview of how {siteConfig.brandName} ({siteConfig.domain}) collects and
             protects enquiry information.
           </p>

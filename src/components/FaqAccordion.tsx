@@ -33,7 +33,7 @@ export function FaqAccordion() {
   const [openIndex, setOpenIndex] = useState<number>(0);
 
   return (
-    <div className="divide-y divide-black/20 border-y border-black/20">
+    <div className="divide-y divide-border-subtle border-y border-border-subtle">
       {faqItems.map((item, idx) => {
         const isOpen = openIndex === idx;
         return (
@@ -43,22 +43,17 @@ export function FaqAccordion() {
               onClick={() => setOpenIndex((prev) => (prev === idx ? -1 : idx))}
               aria-expanded={isOpen}
               aria-controls={`faq-panel-${idx}`}
-              className="group flex w-full items-center justify-between gap-4 py-6 text-left md:py-7"
+              className="group flex w-full items-center justify-between gap-4 py-6 text-left"
             >
-              <span className="flex min-w-0 items-baseline gap-4 md:gap-6">
-                <span className="font-mono text-xs font-medium text-[#0A0A0B]/70 tabular-nums shrink-0 md:text-sm">
-                  0{idx + 1}
-                </span>
-                <span className="font-display text-lg font-bold leading-snug tracking-[-0.025em] text-[#0A0A0B] transition-transform duration-200 group-hover:translate-x-1 md:text-2xl">
-                  {item.question}
-                </span>
+              <span className="font-display text-base font-medium leading-snug tracking-[-0.015em] text-text-primary transition-colors group-hover:text-brand-accent md:text-lg">
+                {item.question}
               </span>
               <span
                 aria-hidden="true"
-                className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black/35 text-[#0A0A0B] transition-all duration-300 ${
+                className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-all duration-200 ${
                   isOpen
-                    ? 'rotate-45 border-[#0A0A0B] bg-[#0A0A0B] text-[#CCFF00]'
-                    : 'group-hover:bg-[#0A0A0B] group-hover:text-[#CCFF00]'
+                    ? 'rotate-45 border-brand-accent bg-brand-glow text-brand-accent'
+                    : 'border-border-default text-text-secondary group-hover:border-border-strong group-hover:text-text-primary'
                 }`}
               >
                 <Plus className="h-4 w-4" />
@@ -71,7 +66,7 @@ export function FaqAccordion() {
               className="accordion-grid"
             >
               <div className="accordion-inner">
-                <p className="max-w-3xl pb-7 pl-8 pr-6 text-[15px] font-medium leading-relaxed text-[#0A0A0B]/85 md:pl-12 md:text-base">
+                <p className="max-w-2xl pb-6 pr-10 text-sm leading-relaxed text-text-secondary md:text-[15px]">
                   {item.answer}
                 </p>
               </div>

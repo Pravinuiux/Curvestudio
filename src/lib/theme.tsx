@@ -25,14 +25,14 @@ const ThemeContext = createContext<ThemeContextValue>({
 });
 
 function readStoredMode(): ThemeMode {
-  if (typeof window === 'undefined') return 'system';
+  if (typeof window === 'undefined') return 'dark';
   try {
     const value = window.localStorage.getItem(STORAGE_KEY);
     if (value === 'light' || value === 'dark' || value === 'system') return value;
   } catch {
     // Ignore storage access errors in private browsing
   }
-  return 'system';
+  return 'dark';
 }
 
 function getSystemTheme(): ResolvedTheme {
@@ -58,7 +58,7 @@ function applyThemeToDom(mode: ThemeMode, resolved: ResolvedTheme, animate = fal
 
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute('content', resolved === 'dark' ? '#0A0A0B' : '#F7F6F2');
+    meta.setAttribute('content', resolved === 'dark' ? '#000000' : '#FFFFFF');
   }
 }
 

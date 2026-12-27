@@ -6,7 +6,7 @@ import { ThemeSwitcher } from './ThemeSwitcher.tsx';
 
 const navItems = [
   { label: 'Home', to: '/' },
-  { label: 'Products', to: '/products' },
+  { label: 'Works', to: '/products' },
   { label: 'Services', to: '/services' },
   { label: 'About', to: '/about' },
   { label: 'Contact', to: '/contact' },
@@ -66,8 +66,8 @@ export function Navbar() {
 
   return (
     <header className="agency-nav sticky top-0 z-40 border-b border-border-subtle">
-      <div className="container-studio flex h-16 items-center justify-between gap-4 lg:gap-8">
-        {/* Zone 1: Brand logo */}
+      <div className="container-studio flex h-16 items-center justify-between gap-8">
+        {/* Zone 1: Brand mark */}
         <Link to="/" aria-label="Curve Studio home" className="shrink-0">
           <BrandLogo />
         </Link>
@@ -75,7 +75,7 @@ export function Navbar() {
         {/* Zone 2: Clean single-line navigation links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-6 lg:gap-8"
+          className="hidden md:flex items-center gap-7"
         >
           {navItems.map((item) => {
             const active = isActive(item.to);
@@ -92,17 +92,13 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Zone 3: Theme switcher + bold CTA + mobile drawer toggle */}
-        <div className="flex items-center gap-2.5 shrink-0">
-          <div className="hidden lg:flex">
-            <ThemeSwitcher />
-          </div>
-
+        {/* Zone 3: Single primary action */}
+        <div className="flex items-center gap-3 shrink-0">
           <Link
             to="/contact"
-            className="btn-primary hidden sm:inline-flex min-h-[40px] px-5 py-2 text-sm"
+            className="btn-primary hidden sm:inline-flex min-h-[38px] px-4 py-2 text-sm"
           >
-            Let&apos;s Talk
+            Start a project
           </Link>
 
           <button
@@ -111,24 +107,24 @@ export function Navbar() {
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-drawer"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border-default bg-surface-primary text-text-primary transition-colors hover:border-[#EC008C] hover:text-[#EC008C] lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border-default bg-surface-primary text-text-primary transition-colors hover:border-[#FF5500] md:hidden"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Bold full-width mobile & tablet navigation drawer */}
+      {/* Mobile Navigation Drawer */}
       {menuOpen && (
         <div
           id="mobile-nav-drawer"
-          className="drawer-enter border-t border-border-subtle bg-bg-primary lg:hidden"
+          className="drawer-enter border-t border-border-subtle bg-bg-primary md:hidden"
         >
           <nav
             aria-label="Mobile navigation"
-            className="container-studio flex flex-col gap-1 py-6"
+            className="container-studio flex flex-col py-5"
           >
-            <div className="md:hidden flex flex-col divide-y divide-border-subtle border-y border-border-subtle">
+            <div className="flex flex-col divide-y divide-border-subtle border-y border-border-subtle">
               {navItems.map((item, idx) => {
                 const active = isActive(item.to);
                 return (
@@ -136,14 +132,12 @@ export function Navbar() {
                     key={item.to}
                     to={item.to}
                     aria-current={active ? 'page' : undefined}
-                    className={`flex min-h-[56px] items-center justify-between px-1 font-display text-2xl font-bold tracking-[-0.03em] transition-colors ${
-                      active
-                        ? 'text-[#EC008C]'
-                        : 'text-text-primary hover:text-[#EC008C]'
+                    className={`flex min-h-[54px] items-center justify-between font-display text-xl font-medium tracking-[-0.02em] transition-colors ${
+                      active ? 'text-[#FF5500]' : 'text-text-primary'
                     }`}
                   >
                     <span>{item.label}</span>
-                    <span className="font-mono text-xs font-medium text-text-muted tabular-nums">
+                    <span className="font-mono text-xs text-text-muted tabular-nums">
                       0{idx + 1}
                     </span>
                   </Link>
@@ -151,23 +145,21 @@ export function Navbar() {
               })}
             </div>
 
-            <div className="mt-4 pt-2 md:mt-0 md:pt-1">
-              <p className="mb-2 px-1 font-mono text-[11px] font-medium text-text-muted">
-                Appearance
-              </p>
-              <ThemeSwitcher showLabels />
+            <div className="mt-5 flex items-center justify-between gap-4">
+              <span className="text-xs text-text-muted">Appearance</span>
+              <ThemeSwitcher />
             </div>
 
             <div className="mt-5 sm:hidden">
-              <Link to="/contact" className="btn-primary w-full justify-center min-h-[48px]">
-                Let&apos;s Talk
+              <Link to="/contact" className="btn-primary w-full min-h-[46px]">
+                Start a project
               </Link>
             </div>
           </nav>
         </div>
       )}
 
-      {/* Tri-tone scroll progress rail */}
+      {/* Live 2px Signal Orange scroll progress rail */}
       <div
         ref={progressRef}
         aria-hidden="true"
