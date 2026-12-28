@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { OrionixCard } from '../components/OrionixCard.tsx';
 import { Reveal } from '../components/Reveal.tsx';
 import { Seo } from '../components/Seo.tsx';
+import { ServicesArcCarousel } from '../components/ServicesArcCarousel.tsx';
 import { servicesList } from '../data/siteConfig.ts';
 import { Link } from '../lib/router.tsx';
 
@@ -25,7 +26,7 @@ export function ServicesPage() {
         path="/services"
       />
 
-      <section className="orionix-hero-stage border-b border-border-subtle py-16 md:py-24">
+      <section className="orionix-hero-stage py-14 md:py-20">
         <div aria-hidden="true" className="orionix-glow-backdrop" />
         <div className="container-studio relative z-10">
           <div className="max-w-3xl">
@@ -39,7 +40,7 @@ export function ServicesPage() {
             </p>
           </div>
 
-          <div className="mt-9 flex flex-wrap gap-2">
+          <div className="mt-8 flex flex-wrap gap-2">
             {servicesList.map((s) => (
               <a
                 key={s.id}
@@ -56,7 +57,10 @@ export function ServicesPage() {
         </div>
       </section>
 
-      <section className="py-12 md:py-16">
+      {/* Curved ticked-arc scroll animation showcasing all 6 services */}
+      <ServicesArcCarousel />
+
+      <section className="section-divider py-12 md:py-16">
         <div className="container-studio divide-y divide-border-subtle">
           {servicesList.map((service) => (
             <article

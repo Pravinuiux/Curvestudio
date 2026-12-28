@@ -4,7 +4,8 @@ import { OrionixCard } from '../components/OrionixCard.tsx';
 import { Reveal } from '../components/Reveal.tsx';
 import { SafeImage } from '../components/SafeImage.tsx';
 import { Seo } from '../components/Seo.tsx';
-import { processSteps, servicesList } from '../data/siteConfig.ts';
+import { TeamAccordionSection } from '../components/TeamAccordionSection.tsx';
+import { servicesList } from '../data/siteConfig.ts';
 import { Link } from '../lib/router.tsx';
 import { useScrollProgress } from '../lib/useScrollChoreography.ts';
 
@@ -16,7 +17,7 @@ export function AboutPage() {
     <div>
       <Seo
         title="About — Curve Studio"
-        description="Learn about Curve Studio's story, vision, mission, capabilities, and creative approach to building digital products and brand experiences."
+        description="Learn about Curve Studio's story, vision, mission, and capabilities in building digital products and brand experiences."
         path="/about"
       />
 
@@ -112,52 +113,37 @@ export function AboutPage() {
 
       <section className="py-16 md:py-24">
         <div className="container-studio">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-5">
-              <h2 className="section-heading text-text-primary">Our capabilities</h2>
-              <p className="mt-3 text-sm leading-relaxed text-text-secondary md:text-[15px]">
+              <p className="eyebrow-label">Capabilities</p>
+              <h2 className="mt-3 section-heading text-text-primary">Our capabilities</h2>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-text-secondary md:text-[15px]">
                 Brand identity, interface design, full-stack web and mobile engineering, and
                 print/editorial craft under one roof.
               </p>
-              <ul className="mt-6 space-y-3 border-t border-border-subtle pt-6">
+            </div>
+
+            <div className="lg:col-span-7">
+              <ul className="grid grid-cols-1 divide-y divide-border-subtle border-y border-border-subtle sm:grid-cols-2 sm:gap-x-8 sm:divide-y-0">
                 {servicesList.map((service) => (
-                  <li key={service.id} className="font-display text-base font-medium text-text-primary">
-                    <span className="mr-3 font-mono text-xs text-brand-accent tabular-nums">
+                  <li
+                    key={service.id}
+                    className="flex items-baseline gap-3 py-4 font-display text-base font-medium text-text-primary sm:border-b sm:border-border-subtle"
+                  >
+                    <span className="font-mono text-xs text-brand-accent tabular-nums">
                       {service.number}.
                     </span>
-                    {service.title}
+                    <span>{service.title}</span>
                   </li>
                 ))}
               </ul>
             </div>
-
-            <div className="lg:col-span-7">
-              <h2 className="section-heading text-text-primary">Our creative approach</h2>
-              <div className="mt-6 divide-y divide-border-subtle border-y border-border-subtle">
-                {processSteps.map((step, index) => (
-                  <Reveal
-                    key={step.title}
-                    delayMs={Math.min(index * 45, 220)}
-                    className="grid grid-cols-1 gap-2 py-5 sm:grid-cols-12 sm:items-baseline"
-                  >
-                    <div className="flex items-baseline gap-3 sm:col-span-4">
-                      <span className="font-mono text-xs text-brand-accent tabular-nums">
-                        {step.number}.
-                      </span>
-                      <h3 className="font-display text-base font-semibold text-text-primary">
-                        {step.title}
-                      </h3>
-                    </div>
-                    <p className="text-sm leading-relaxed text-text-secondary sm:col-span-8">
-                      {step.description}
-                    </p>
-                  </Reveal>
-                ))}
-              </div>
-            </div>
           </div>
         </div>
       </section>
+
+      {/* Our Team — Expanding Portrait Strip Showcase (Video Reference) */}
+      <TeamAccordionSection />
 
       <section className="py-16 md:py-24">
         <div className="container-studio">

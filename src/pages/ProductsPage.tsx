@@ -2,6 +2,7 @@ import { AlertCircle, ArrowUpRight, LayoutGrid, List, RefreshCw, Search, X } fro
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProductCard } from '../components/ProductCard.tsx';
 import { ProductPreview } from '../components/ProductPreview.tsx';
+import { ProductsTunnelHero } from '../components/ProductsTunnelHero.tsx';
 import { Reveal } from '../components/Reveal.tsx';
 import { Seo } from '../components/Seo.tsx';
 import { categoryLabels, formatPrice } from '../data/sampleProducts.ts';
@@ -108,21 +109,13 @@ export function ProductsPage() {
         path={activeFilter === 'all' ? '/products' : `/products?category=${activeFilter}`}
       />
 
-      <section className="orionix-hero-stage border-b border-border-subtle py-16 md:py-24">
-        <div aria-hidden="true" className="orionix-glow-backdrop" />
-        <div className="container-studio relative z-10">
-          <div className="max-w-3xl">
-            <p className="eyebrow-label">Works &amp; Products</p>
-            <h1 className="mt-3 page-heading text-text-primary">
-              Ready-made products built to launch fast
-            </h1>
-            <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-text-secondary md:text-lg">
-              Business websites, mobile apps, books, and printables crafted by Curve Studio
-              and delivered through verified platforms.
-            </p>
-          </div>
+      {/* 1. HERO — 3D Perspective Grid Tunnel with Product Tiles & Centered Copy */}
+      <ProductsTunnelHero />
 
-          <div className="mt-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      {/* 2. CATALOGUE — Category filters, Search, Grid/List toggle & Products */}
+      <section id="products-catalogue" className="scroll-mt-16 py-14 md:py-20">
+        <div className="container-studio">
+          <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div
               role="tablist"
               aria-label="Filter products by category"
@@ -159,7 +152,7 @@ export function ProductsPage() {
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search works"
+                  placeholder="Search products"
                   aria-label="Search products"
                   className="form-input rounded-xl pl-10 pr-10 text-text-primary"
                 />
@@ -209,11 +202,6 @@ export function ProductsPage() {
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section className="py-12 md:py-16">
-        <div className="container-studio">
           {dataSource === 'sample_dev' && !loadError && (
             <div className="mb-8 rounded-xl border border-border-subtle bg-surface-primary px-4 py-3 text-sm text-text-secondary">
               Development mode: displaying sample catalogue records with placeholder links

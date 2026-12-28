@@ -6,7 +6,7 @@ import { ThemeSwitcher } from './ThemeSwitcher.tsx';
 
 const navItems = [
   { label: 'Home', to: '/' },
-  { label: 'Works', to: '/products' },
+  { label: 'Products', to: '/products' },
   { label: 'Services', to: '/services' },
   { label: 'About', to: '/about' },
   { label: 'Contact', to: '/contact' },
