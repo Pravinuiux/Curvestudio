@@ -1,7 +1,7 @@
 import { ArrowDownRight, ArrowRight } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { servicesList } from '../data/siteConfig.ts';
 import { Link } from '../lib/router.tsx';
+import { useSiteContent } from '../lib/SiteContentContext.tsx';
 
 /**
  * Adds a gentle hold plateau around each integer stop so every service card
@@ -30,6 +30,8 @@ const stepBadgeLabels = ['Start', 'Step 2', 'Step 3', 'Step 4', 'Step 5', 'Final
  * and Signal Orange (#FF5500) across both Light and Dark themes.
  */
 export function ServicesArcCarousel() {
+  const { sitePages } = useSiteContent();
+  const servicesList = sitePages.services.services;
   const trackRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [floatProgress, setFloatProgress] = useState(0); // eased 0 .. count - 1
@@ -37,8 +39,8 @@ export function ServicesArcCarousel() {
   const [stageWidth, setStageWidth] = useState(1280);
   const [reducedMotion, setReducedMotion] = useState(false);
 
-  const count = servicesList.length;
-  const maxStep = count - 1;
+  const count = Math.max(1, servicesList.length);
+  const maxStep = Math.max(1, count - 1);
 
   /* Track viewport/stage width so the arc radius and card spacing stay balanced on every device */
   useEffect(() => {
@@ -234,7 +236,7 @@ export function ServicesArcCarousel() {
         <div className="relative z-30 flex shrink-0 items-center justify-between gap-4 border-b border-border-subtle px-5 py-3.5 sm:px-8 lg:px-12">
           <div className="flex items-center gap-2.5">
             <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#FF5500]" />
-            <span className="eyebrow-label">All 6 Services</span>
+            <span className="eyebrow-label">All {servicesList.length} Services</span>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-4">

@@ -1,5 +1,5 @@
 import { AlertCircle, ArrowRight } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import { FaqAccordion } from '../components/FaqAccordion.tsx';
 import { FeaturedProductsAccordion } from '../components/FeaturedProductsAccordion.tsx';
 import { HeroDottedGlobe } from '../components/HeroDottedGlobe.tsx';
@@ -10,8 +10,8 @@ import { Seo } from '../components/Seo.tsx';
 import { ServicesScrollStack } from '../components/ServicesScrollStack.tsx';
 import { StudioEnginesSection } from '../components/StudioEnginesSection.tsx';
 import { Link } from '../lib/router.tsx';
+import { useSiteContent } from '../lib/SiteContentContext.tsx';
 import { useScrollProgress } from '../lib/useScrollChoreography.ts';
-import type { Product, ProductsApiResponse } from '../types/studio.ts';
 
 export function HomePage() {
   const heroSectionRef = useRef<HTMLElement | null>(null);
@@ -19,41 +19,17 @@ export function HomePage() {
 
   useScrollProgress(aboutMediaRef, 'through', 0.5);
 
-  const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
-  const [dataSource, setDataSource] = useState<'supabase' | 'sample_dev' | null>(null);
-  const [loadingProducts, setLoadingProducts] = useState(true);
-  const [productsError, setProductsError] = useState<string | null>(null);
+  const { siteConfig, sitePages, products, productsLoading, productsFromDb } = useSiteContent();
+  const home = sitePages.home;
 
-  useEffect(() => {
-    let active = true;
-    setLoadingProducts(true);
-    setProductsError(null);
+  const featuredProducts = useMemo(() => {
+    const picked = products.filter((p) => p.featured);
+    return (picked.length > 0 ? picked : products).slice(0, 3);
+  }, [products]);
 
-    fetch('/api/products?featured=true')
-      .then(async (res) => {
-        if (!res.ok) {
-          throw new Error('Unable to load featured products.');
-        }
-        return (await res.json()) as ProductsApiResponse;
-      })
-      .then((data) => {
-        if (!active) return;
-        setFeaturedProducts(Array.isArray(data.products) ? data.products.slice(0, 3) : []);
-        setDataSource(data.source || null);
-      })
-      .catch(() => {
-        if (!active) return;
-        setFeaturedProducts([]);
-        setProductsError('Featured products could not be loaded right now.');
-      })
-      .finally(() => {
-        if (active) setLoadingProducts(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
+  const loadingProducts = productsLoading;
+  const productsError: string | null = null;
+  const dataSource: 'supabase' | 'sample_dev' | null = productsFromDb ? null : 'sample_dev';
 
   return (
     <div>
@@ -80,13 +56,13 @@ export function HomePage() {
             {/* Left Side Content */}
             <div className="pointer-events-auto max-w-2xl text-left lg:col-span-6 xl:col-span-6">
               <p className="hero-enter eyebrow-label">
-                Curve Studio · curvestudio.in
+                {home.heroEyebrow}
               </p>
 
               <h1 className="display-mega mt-5 text-text-primary">
                 <span className="mask-line">
                   <span className="mask-line-inner" style={{ animationDelay: '80ms' }}>
-                    Ideas into products.
+                    {home.heroTitleLine1}
                   </span>
                 </span>
                 <span className="mask-line">
@@ -94,7 +70,7 @@ export function HomePage() {
                     className="mask-line-inner text-[#FF5500]"
                     style={{ animationDelay: '180ms' }}
                   >
-                    Design into experiences.
+                    {home.heroTitleLine2}
                   </span>
                 </span>
               </h1>
@@ -103,8 +79,7 @@ export function HomePage() {
                 className="hero-enter mt-6 max-w-xl text-[15px] leading-relaxed text-text-secondary sm:text-base md:text-lg"
                 style={{ animationDelay: '280ms' }}
               >
-                A digital creative studio and products platform building brand identities,
-                responsive websites, mobile apps, books, and ready-made digital tools.
+                {home.heroSubtitle}
               </p>
 
               <div
@@ -112,11 +87,11 @@ export function HomePage() {
                 style={{ animationDelay: '360ms' }}
               >
                 <Link to="/contact" className="btn-primary min-h-[46px] px-6 sm:w-auto">
-                  Start a project
+                  {home.heroPrimaryCta}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link to="/products" className="btn-outline min-h-[46px] px-6 sm:w-auto">
-                  Explore products
+                  {home.heroSecondaryCta}
                 </Link>
               </div>
 
@@ -125,7 +100,7 @@ export function HomePage() {
                 style={{ animationDelay: '440ms' }}
               >
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#FF5500]" />
-                <span>India · Move or drag cursor to rotate globe</span>
+                <span>{home.heroHint}</span>
               </p>
             </div>
 
@@ -149,14 +124,14 @@ export function HomePage() {
         <div className="container-studio">
           <Reveal className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div className="max-w-2xl">
-              <p className="eyebrow-label">Selected work</p>
-              <h2 className="mt-3 section-heading text-text-primary">Featured products</h2>
+              <p className="eyebrow-label">{home.featuredEyebrow}</p>
+              <h2 className="mt-3 section-heading text-text-primary">{home.featuredHeading}</h2>
               <p className="mt-3 text-sm leading-relaxed text-text-secondary md:text-[15px]">
-                Websites, mobile apps, books, and printables crafted by Curve Studio.
+                {home.featuredSubtitle}
               </p>
             </div>
             <Link to="/products" className="btn-outline w-full sm:w-fit">
-              View all products
+              {home.featuredCta}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </Reveal>
@@ -216,7 +191,7 @@ export function HomePage() {
                 className="overflow-hidden rounded-[20px] border border-border-default bg-surface-primary"
               >
                 <SafeImage
-                  src="/src/assets/images/mobile_app_hero_clean_1798305210847.jpg"
+                  src={siteConfig.images.homeAboutSpotlight}
                   alt="Curve Studio mobile application interface showcase"
                   fallbackLabel="Curve Studio"
                   className="parallax-media-img aspect-[4/3] w-full object-cover"
@@ -225,22 +200,20 @@ export function HomePage() {
             </div>
 
             <Reveal className="lg:col-span-6">
-              <p className="eyebrow-label">About Curve Studio</p>
+              <p className="eyebrow-label">{home.aboutEyebrow}</p>
               <h2 className="mt-3 section-heading text-text-primary">
-                Built by designers who{' '}
-                <span className="text-[#FF5500]">ship.</span>
+                {home.aboutHeadingPrefix}
+                <span className="text-[#FF5500]">{home.aboutHeadingHighlight}</span>
               </h2>
               <p className="mt-5 text-[15px] leading-relaxed text-text-secondary md:text-base">
-                Curve Studio pairs clear visual direction with dependable engineering—whether
-                building a bespoke product for a client or releasing digital tools of our own.
+                {home.aboutBody}
               </p>
               <p className="mt-4 text-sm leading-relaxed text-text-muted">
-                Verified client and partner information is published only with explicit
-                permission. We never display placeholder logos or fabricated reviews.
+                {home.aboutNote}
               </p>
               <div className="mt-8">
                 <Link to="/about" className="btn-outline w-full sm:w-auto">
-                  Read our story
+                  {home.aboutCta}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
@@ -253,13 +226,12 @@ export function HomePage() {
       <section className="py-20 md:py-28">
         <div className="container-studio">
           <Reveal className="mx-auto max-w-2xl text-center">
-            <p className="eyebrow-label">FAQ</p>
+            <p className="eyebrow-label">{home.faqEyebrow}</p>
             <h2 className="mt-3 section-heading text-text-primary">
-              Frequently asked questions
+              {home.faqHeading}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-text-secondary md:text-[15px]">
-              Straightforward answers on working together, product delivery, and project
-              enquiries.
+              {home.faqSubtitle}
             </p>
           </Reveal>
 
@@ -275,23 +247,22 @@ export function HomePage() {
           <Reveal>
             <div className="orionix-cta-panel px-6 py-16 text-center sm:px-12 md:py-24">
               <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#FF5500]">
-                Idea to reality
+                {home.ctaEyebrow}
               </p>
               <h2 className="display-mega mx-auto mt-4 max-w-3xl text-[#FFFFFF]">
-                Have an idea?{' '}
-                <span className="block text-[#FF5500]">Let&apos;s build it.</span>
+                {home.ctaTitleLine1}{' '}
+                <span className="block text-[#FF5500]">{home.ctaTitleLine2}</span>
               </h2>
               <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
-                Tell us about your website, mobile app, brand identity, or publication—we&apos;ll
-                help shape the clearest path forward.
+                {home.ctaSubtitle}
               </p>
               <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Link to="/contact" className="btn-primary w-full px-7 sm:w-auto">
-                  Start a conversation
+                  {home.ctaPrimary}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link to="/products" className="btn-outline-light w-full px-7 sm:w-auto">
-                  Explore products
+                  {home.ctaSecondary}
                 </Link>
               </div>
             </div>

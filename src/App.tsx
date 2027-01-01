@@ -5,21 +5,26 @@
 
 import { Footer } from './components/Footer.tsx';
 import { Navbar } from './components/Navbar.tsx';
+import { AuthProvider } from './lib/AuthContext.tsx';
 import { RouterProvider, Link, useRouter } from './lib/router.tsx';
+import { SiteContentProvider } from './lib/SiteContentContext.tsx';
 import { ThemeProvider } from './lib/theme.tsx';
 import { AboutPage } from './pages/AboutPage.tsx';
+import { AdminPage } from './pages/AdminPage.tsx';
 import { ContactPage } from './pages/ContactPage.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { PrivacyPage } from './pages/PrivacyPage.tsx';
 import { ProductDetailPage } from './pages/ProductDetailPage.tsx';
 import { ProductsPage } from './pages/ProductsPage.tsx';
 import { ServicesPage } from './pages/ServicesPage.tsx';
+import { WorkPage } from './pages/WorkPage.tsx';
 
 function AppRoutes() {
   const { pathname } = useRouter();
   const normalized = pathname !== '/' ? pathname.replace(/\/+$/, '') : '/';
 
   if (normalized === '/') return <HomePage />;
+  if (normalized === '/admin') return <AdminPage />;
   if (normalized === '/products') return <ProductsPage />;
   if (normalized.startsWith('/products/')) {
     const slug = normalized.slice('/products/'.length);
@@ -27,6 +32,7 @@ function AppRoutes() {
       return <ProductDetailPage slug={slug} />;
     }
   }
+  if (normalized === '/work') return <WorkPage />;
   if (normalized === '/services') return <ServicesPage />;
   if (normalized === '/about') return <AboutPage />;
   if (normalized === '/contact') return <ContactPage />;
@@ -51,15 +57,19 @@ function AppRoutes() {
 export default function App() {
   return (
     <ThemeProvider>
-      <RouterProvider>
-        <div className="flex min-h-screen flex-col bg-bg-primary text-text-primary">
-          <Navbar />
-          <main className="flex-1">
-            <AppRoutes />
-          </main>
-          <Footer />
-        </div>
-      </RouterProvider>
+      <AuthProvider>
+        <SiteContentProvider>
+          <RouterProvider>
+            <div className="flex min-h-screen flex-col bg-bg-primary text-text-primary">
+              <Navbar />
+              <main className="flex-1">
+                <AppRoutes />
+              </main>
+              <Footer />
+            </div>
+          </RouterProvider>
+        </SiteContentProvider>
+      </AuthProvider>
     </ThemeProvider>
   );
 }

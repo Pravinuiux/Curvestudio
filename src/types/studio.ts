@@ -8,6 +8,8 @@ export type ProductActionType =
   | 'live_demo'
   | 'android_download'
   | 'ios_download'
+  | 'apk_download'
+  | 'ipa_download'
   | 'digital_edition'
   | 'physical_edition'
   | 'digital_download';
@@ -27,6 +29,61 @@ export interface ProductLink {
 export interface ProductSpec {
   label: string;
   value: string;
+}
+
+export interface AppPageStep {
+  number: string;
+  title: string;
+  description: string;
+  image_url?: string;
+}
+
+export interface AppPageFeatureSpotlight {
+  title: string;
+  description: string;
+  image_url?: string;
+  points: string[];
+}
+
+export interface AppPageScreenshot {
+  image_url: string;
+  caption: string;
+}
+
+export interface AppPageFaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface MobileAppPageContent {
+  hero_kicker: string;
+  hero_headline: string;
+  hero_subtitle: string;
+  hero_note: string;
+  hero_image_url: string;
+  highlights: string[];
+  steps_heading: string;
+  steps_subtitle: string;
+  steps: AppPageStep[];
+  features_heading: string;
+  spotlights: AppPageFeatureSpotlight[];
+  gallery_heading: string;
+  screenshots: AppPageScreenshot[];
+  privacy_heading: string;
+  privacy_body: string;
+  privacy_points: string[];
+  faq_heading: string;
+  faqs: AppPageFaqItem[];
+  cta_headline: string;
+  cta_subtitle: string;
+}
+
+export interface ProductPageTheme {
+  enabled: boolean;
+  accent: string;
+  on_accent?: string;
+  background?: string;
+  surface?: string;
 }
 
 export interface Product {
@@ -50,6 +107,8 @@ export interface Product {
   android_status: PlatformAvailability | null;
   ios_status: PlatformAvailability | null;
   links: ProductLink[];
+  app_page?: MobileAppPageContent | null;
+  page_theme?: ProductPageTheme | null;
   sort_order: number;
   created_at: string;
   updated_at: string;

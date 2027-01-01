@@ -5,11 +5,14 @@ import { Reveal } from '../components/Reveal.tsx';
 import { SafeImage } from '../components/SafeImage.tsx';
 import { Seo } from '../components/Seo.tsx';
 import { TeamAccordionSection } from '../components/TeamAccordionSection.tsx';
-import { servicesList } from '../data/siteConfig.ts';
 import { Link } from '../lib/router.tsx';
+import { useSiteContent } from '../lib/SiteContentContext.tsx';
 import { useScrollProgress } from '../lib/useScrollChoreography.ts';
 
 export function AboutPage() {
+  const { siteConfig, sitePages } = useSiteContent();
+  const about = sitePages.about;
+  const servicesList = sitePages.services.services;
   const mediaRef = useRef<HTMLDivElement | null>(null);
   useScrollProgress(mediaRef, 'through', 0.5);
 
@@ -25,13 +28,12 @@ export function AboutPage() {
         <div aria-hidden="true" className="orionix-glow-backdrop" />
         <div className="container-studio relative z-10">
           <div className="max-w-3xl">
-            <p className="eyebrow-label">About Curve Studio</p>
+            <p className="eyebrow-label">{about.heroEyebrow}</p>
             <h1 className="mt-3 page-heading text-text-primary">
-              Independent craft at the intersection of design and technology.
+              {about.heroHeading}
             </h1>
             <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-text-secondary md:text-lg">
-              Curve Studio was built around a clear conviction: digital products and visual
-              identities stand out when clarity, utility, and restraint guide every decision.
+              {about.heroSubtitle}
             </p>
           </div>
         </div>
@@ -41,20 +43,15 @@ export function AboutPage() {
         <div className="container-studio">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-14">
             <Reveal className="lg:col-span-6">
-              <p className="eyebrow-label">Our story</p>
+              <p className="eyebrow-label">{about.storyEyebrow}</p>
               <h2 className="mt-3 section-heading text-text-primary">
-                A studio that also ships its own products
+                {about.storyHeading}
               </h2>
               <p className="mt-5 text-[15px] leading-relaxed text-text-secondary">
-                We operate as both a client-focused creative studio and a maker of ready-made
-                digital products. Building websites, mobile applications, books, and
-                printable tools alongside bespoke engagements keeps us close to the practical
-                craft of shipping real work.
+                {about.storyParagraph1}
               </p>
               <p className="mt-4 text-[15px] leading-relaxed text-text-secondary">
-                Whether a project begins as a rough sketch or an evolving roadmap, we focus
-                on reducing complexity and shaping experiences that work reliably across every
-                screen size.
+                {about.storyParagraph2}
               </p>
             </Reveal>
 
@@ -64,7 +61,7 @@ export function AboutPage() {
                 className="overflow-hidden rounded-[20px] border border-border-default bg-surface-primary"
               >
                 <SafeImage
-                  src="/src/assets/images/mobile_app_hero_clean_1798305210847.jpg"
+                  src={siteConfig.images.aboutStory}
                   alt="Curve Studio mobile app showcase featuring floating translucent glass interface cards"
                   fallbackLabel="Mobile App Showcase"
                   className="parallax-media-img aspect-[16/10] w-full object-cover"
@@ -81,13 +78,12 @@ export function AboutPage() {
             <Reveal className="h-full">
               <OrionixCard className="flex h-full flex-col justify-between p-7 sm:p-9">
                 <div className="relative z-10">
-                  <p className="eyebrow-label">Vision</p>
+                  <p className="eyebrow-label">{about.visionEyebrow}</p>
                   <h2 className="mt-5 font-display text-2xl font-semibold leading-[1.12] tracking-[-0.025em] text-text-primary sm:text-3xl">
-                    Make thoughtful digital design enduring
+                    {about.visionHeading}
                   </h2>
                   <p className="mt-4 text-sm leading-relaxed text-text-secondary md:text-[15px]">
-                    To shape digital products and brand systems that remain clear, useful, and
-                    dependable well beyond short-lived trends.
+                    {about.visionBody}
                   </p>
                 </div>
               </OrionixCard>
@@ -96,13 +92,12 @@ export function AboutPage() {
             <Reveal delayMs={80} className="h-full">
               <OrionixCard className="flex h-full flex-col justify-between p-7 sm:p-9">
                 <div className="relative z-10">
-                  <p className="eyebrow-label">Mission</p>
+                  <p className="eyebrow-label">{about.missionEyebrow}</p>
                   <h2 className="mt-5 font-display text-2xl font-semibold leading-[1.12] tracking-[-0.025em] text-text-primary sm:text-3xl">
-                    Turn ambitious ideas into well-built experiences
+                    {about.missionHeading}
                   </h2>
                   <p className="mt-4 text-sm leading-relaxed text-text-secondary md:text-[15px]">
-                    To pair confident creative direction with solid engineering across custom
-                    services and ready-made digital tools.
+                    {about.missionBody}
                   </p>
                 </div>
               </OrionixCard>
@@ -115,11 +110,12 @@ export function AboutPage() {
         <div className="container-studio">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-5">
-              <p className="eyebrow-label">Capabilities</p>
-              <h2 className="mt-3 section-heading text-text-primary">Our capabilities</h2>
+              <p className="eyebrow-label">{about.capabilitiesEyebrow}</p>
+              <h2 className="mt-3 section-heading text-text-primary">
+                {about.capabilitiesHeading}
+              </h2>
               <p className="mt-3 max-w-md text-sm leading-relaxed text-text-secondary md:text-[15px]">
-                Brand identity, interface design, full-stack web and mobile engineering, and
-                print/editorial craft under one roof.
+                {about.capabilitiesSubtitle}
               </p>
             </div>
 
@@ -150,15 +146,14 @@ export function AboutPage() {
           <div className="orionix-cta-panel flex flex-col items-start justify-between gap-6 px-6 py-12 sm:px-12 md:flex-row md:items-center md:py-16">
             <div className="max-w-2xl">
               <h2 className="font-display text-2xl font-semibold tracking-[-0.03em] text-[#FFFFFF] md:text-3xl">
-                Interested in working together?
+                {about.ctaHeading}
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-white/75 md:text-[15px]">
-                Verified client and partner details will be shared only with explicit
-                permission. Reach out to discuss your next project or product enquiry.
+                {about.ctaSubtitle}
               </p>
             </div>
             <Link to="/contact" className="btn-primary w-full shrink-0 sm:w-auto">
-              Start a conversation
+              {about.ctaLabel}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

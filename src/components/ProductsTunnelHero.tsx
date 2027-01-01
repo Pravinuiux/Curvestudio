@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowRight } from 'lucide-react';
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '../lib/router.tsx';
+import { useSiteContent } from '../lib/SiteContentContext.tsx';
 
 interface TunnelTile {
   src: string;
@@ -16,7 +17,7 @@ const WALL_H = 780; // corridor height
 const WALL_D = 2800; // corridor depth (7 bays of 400px)
 
 // Ceiling tiles (5 cols x 7 depth rows; row 1 = closest to camera, row 7 = deepest)
-const ceilingTiles: TunnelTile[] = [
+const baseCeilingTiles: TunnelTile[] = [
   {
     src: '/src/assets/images/product_website_template_1797932038089.jpg',
     alt: 'Website template preview',
@@ -48,7 +49,7 @@ const ceilingTiles: TunnelTile[] = [
 ];
 
 // Floor tiles (5 cols x 7 depth rows; row 7 = closest to camera, row 1 = deepest)
-const floorTiles: TunnelTile[] = [
+const baseFloorTiles: TunnelTile[] = [
   {
     src: '/src/assets/images/hero_curve_studio_1797932038504.jpg',
     alt: 'Curve Studio showcase',
@@ -80,7 +81,7 @@ const floorTiles: TunnelTile[] = [
 ];
 
 // Left wall tiles (7 depth cols x 3 height rows; col 1 = closest to camera, col 7 = deepest)
-const leftTiles: TunnelTile[] = [
+const baseLeftTiles: TunnelTile[] = [
   {
     src: '/src/assets/images/product_mobile_app_1797932040338.jpg',
     alt: 'Mobile application mockup',
@@ -112,7 +113,7 @@ const leftTiles: TunnelTile[] = [
 ];
 
 // Right wall tiles (7 depth cols x 3 height rows; col 7 = closest to camera, col 1 = deepest)
-const rightTiles: TunnelTile[] = [
+const baseRightTiles: TunnelTile[] = [
   {
     src: '/assets/aistudio/icon.png_f488a975.png',
     alt: 'Featured mobile app icon',
@@ -169,16 +170,32 @@ function WallTile({ tile, rotateInner = 0 }: { tile: TunnelTile; rotateInner?: n
  * Products Page Section 1 — 3D Infinite Perspective Grid Tunnel Hero
  * Modeled after the uploaded reference image:
  * - Four wireframe grid walls (ceiling, floor, left, right) converging to a central vanishing point
- * - Real Curve Studio product tiles embedded flat onto the tunnel walls
+ * - Product wall tiles live-editable from the owner-only Admin Panel
  * - Smooth GPU-accelerated scroll animation that flies the camera deeper into the tunnel
- *   as the user scrolls toward Section 2 (#products-catalogue), with subtle cursor parallax
- * - Centered hero headline, description, and CTAs floating clearly in the open vanishing center
  */
 export function ProductsTunnelHero() {
+  const { siteConfig, sitePages } = useSiteContent();
+  const productsCopy = sitePages.products;
   const trackRef = useRef<HTMLElement | null>(null);
   const [progress, setProgress] = useState(0); // smoothed 0 .. 1
   const [pointer, setPointer] = useState({ x: 0, y: 0 }); // -1 .. 1 parallax
   const [reducedMotion, setReducedMotion] = useState(false);
+
+  const { ceilingTiles, floorTiles, leftTiles, rightTiles } = useMemo(() => {
+    const remote = siteConfig.tunnelTiles;
+    const merge = (base: TunnelTile[], offset: number) =>
+      base.map((tile, i) => {
+        const override = remote[offset + i];
+        if (!override || !override.src) return tile;
+        return { ...tile, src: override.src, alt: override.alt || tile.alt, label: override.label || tile.label };
+      });
+    return {
+      ceilingTiles: merge(baseCeilingTiles, 0),
+      floorTiles: merge(baseFloorTiles, 4),
+      leftTiles: merge(baseLeftTiles, 8),
+      rightTiles: merge(baseRightTiles, 12),
+    };
+  }, [siteConfig.tunnelTiles]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -273,22 +290,21 @@ export function ProductsTunnelHero() {
       <section className="relative flex min-h-[70vh] items-center justify-center overflow-hidden border-b border-border-subtle bg-bg-primary py-20">
         <div aria-hidden="true" className="orionix-grid-backdrop opacity-70" />
         <div className="container-studio relative z-10 mx-auto max-w-3xl text-center">
-          <p className="eyebrow-label">Products</p>
+          <p className="eyebrow-label">{productsCopy.heroEyebrow}</p>
           <h1 className="display-mega mt-4 text-text-primary">
-            Products built to launch
+            {productsCopy.heroHeading}
             <span className="text-[#FF5500]">.</span>
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-text-secondary md:text-lg">
-            Business websites, mobile apps, books, and printables crafted by Curve Studio and
-            delivered through verified platforms.
+            {productsCopy.heroSubtitle}
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <button type="button" onClick={scrollToCatalogue} className="btn-primary px-6">
-              Browse products
+              {productsCopy.heroPrimaryCta}
               <ArrowDown className="h-4 w-4" />
             </button>
             <Link to="/contact" className="btn-outline px-6">
-              Start a project
+              {productsCopy.heroSecondaryCta}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -417,20 +433,19 @@ export function ProductsTunnelHero() {
             willChange: 'transform, opacity',
           }}
         >
-          <p className="hero-enter eyebrow-label">Products</p>
+          <p className="hero-enter eyebrow-label">{productsCopy.heroEyebrow}</p>
           <h1
             className="hero-enter display-mega mt-4 text-text-primary"
             style={{ animationDelay: '60ms' }}
           >
-            Products built to launch
+            {productsCopy.heroHeading}
             <span className="text-[#FF5500]">.</span>
           </h1>
           <p
             className="hero-enter mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-text-secondary sm:text-base md:text-lg"
             style={{ animationDelay: '140ms' }}
           >
-            Websites, mobile apps, books, and printables crafted by Curve Studio and ready to
-            explore.
+            {productsCopy.heroSubtitle}
           </p>
 
           <div
@@ -442,11 +457,11 @@ export function ProductsTunnelHero() {
               onClick={scrollToCatalogue}
               className="btn-primary min-h-[46px] w-full px-6 sm:w-auto"
             >
-              Browse products
+              {productsCopy.heroPrimaryCta}
               <ArrowDown className="h-4 w-4" />
             </button>
             <Link to="/contact" className="btn-outline min-h-[46px] w-full px-6 sm:w-auto">
-              Start a project
+              {productsCopy.heroSecondaryCta}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -461,7 +476,7 @@ export function ProductsTunnelHero() {
             />
           </div>
           <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-text-muted">
-            Scroll into products
+            {productsCopy.heroScrollHint}
           </span>
         </div>
       </div>

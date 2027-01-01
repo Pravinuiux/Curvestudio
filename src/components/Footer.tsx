@@ -1,13 +1,24 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { servicesList, siteConfig } from '../data/siteConfig.ts';
+import { useAuth } from '../lib/AuthContext.tsx';
 import { Link } from '../lib/router.tsx';
+import { useSiteContent } from '../lib/SiteContentContext.tsx';
 import { BrandLogo } from './BrandLogo.tsx';
 import { ThemeSwitcher } from './ThemeSwitcher.tsx';
 
 export function Footer() {
   const year = new Date().getFullYear();
-  const hasConfiguredEmail = Boolean(siteConfig.contact.email);
-  const hasConfiguredSocial = siteConfig.social.length > 0;
+  const { isOwner } = useAuth();
+  const { siteConfig, sitePages } = useSiteContent();
+  const content = siteConfig.content;
+  const servicesList = sitePages.services.services;
+  const socialLinks = [
+    { label: 'Instagram', href: content.instagramUrl },
+    { label: 'LinkedIn', href: content.linkedinUrl },
+    { label: 'X', href: content.xUrl },
+  ].filter((item) => Boolean(item.href && /^https?:\/\//i.test(item.href)));
+
+  const hasConfiguredEmail = Boolean(content.contactEmail);
+  const hasConfiguredSocial = socialLinks.length > 0;
 
   return (
     <footer className="border-t border-border-subtle bg-bg-secondary">
@@ -15,12 +26,11 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-12 border-b border-border-subtle pb-14 lg:grid-cols-12">
           {/* Brand Summary */}
           <div className="lg:col-span-5">
-            <Link to="/" aria-label="Curve Studio home" className="inline-flex">
+            <Link to="/" aria-label={`${content.brandName} home`} className="inline-flex">
               <BrandLogo />
             </Link>
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-text-secondary">
-              Digital creative studio and digital products platform crafting brands,
-              websites, mobile apps, books, and printables.
+              {content.tagline}
             </p>
             <div className="mt-6">
               <Link to="/contact" className="btn-primary">
@@ -45,6 +55,11 @@ export function Footer() {
                 <li>
                   <Link to="/products" className="transition-colors hover:text-text-primary">
                     Products
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/work" className="transition-colors hover:text-text-primary">
+                    Our Work
                   </Link>
                 </li>
                 <li>
@@ -99,10 +114,10 @@ export function Footer() {
                 {hasConfiguredEmail ? (
                   <li>
                     <a
-                      href={`mailto:${siteConfig.contact.email}`}
+                      href={`mailto:${content.contactEmail}`}
                       className="break-all transition-colors hover:text-text-primary"
                     >
-                      {siteConfig.contact.email}
+                      {content.contactEmail}
                     </a>
                   </li>
                 ) : (
@@ -115,10 +130,10 @@ export function Footer() {
                   </li>
                 )}
 
-                {siteConfig.contact.whatsappUrl && (
+                {content.whatsappUrl && (
                   <li>
                     <a
-                      href={siteConfig.contact.whatsappUrl}
+                      href={content.whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 transition-colors hover:text-text-primary"
@@ -130,7 +145,7 @@ export function Footer() {
                 )}
 
                 {hasConfiguredSocial &&
-                  siteConfig.social.map((item) => (
+                  socialLinks.map((item) => (
                     <li key={item.label}>
                       <a
                         href={item.href}
@@ -152,12 +167,20 @@ export function Footer() {
         <div className="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-text-muted">
             <p>
-              © {year} {siteConfig.brandName}. All rights reserved.
+              © {year} {content.brandName}. All rights reserved.
             </p>
             <Link to="/privacy" className="transition-colors hover:text-text-primary">
               Privacy Policy
             </Link>
-            <span>{siteConfig.domain}</span>
+            <span>{content.domain}</span>
+            {isOwner && (
+              <Link
+                to="/admin"
+                className="font-mono font-semibold text-[#FF5500] transition-opacity hover:opacity-80"
+              >
+                Admin
+              </Link>
+            )}
           </div>
 
           <ThemeSwitcher />

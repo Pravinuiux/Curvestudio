@@ -1,35 +1,10 @@
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
-
-const faqItems = [
-  {
-    question: 'What types of projects does Curve Studio take on?',
-    answer:
-      'We work across brand identity, custom websites, Android and iOS mobile applications, social media creatives, print collateral, and book or digital publication design—alongside our own catalogue of ready-made digital products.',
-  },
-  {
-    question: 'How do I start a project enquiry?',
-    answer:
-      'Send us your name and email address through the contact form. Phone or WhatsApp number, service selection, and project details are optional, so you can reach out quickly and share more context when we reply.',
-  },
-  {
-    question: 'How are ready-made digital products delivered?',
-    answer:
-      'Digital editions and printable kits are fulfilled externally through Creatly, physical print books through Amazon, and mobile apps through their respective app stores. Website products use a direct purchase enquiry so we can coordinate setup and delivery.',
-  },
-  {
-    question: 'Can I customize a ready-made business website?',
-    answer:
-      'Yes. Submit an enquiry from the website product detail page and share your brand, content, or feature requirements so we can tailor the launch scope to your business.',
-  },
-  {
-    question: 'Do you support both web and mobile responsiveness?',
-    answer:
-      'Every website and interface we design is built and checked for mobile, tablet, and desktop layouts with clear typography, light and dark theme considerations, and reduced-motion accessibility.',
-  },
-];
+import { useSiteContent } from '../lib/SiteContentContext.tsx';
 
 export function FaqAccordion() {
+  const { sitePages } = useSiteContent();
+  const faqItems = sitePages.home.faqItems;
   const [openIndex, setOpenIndex] = useState<number>(0);
 
   return (
@@ -37,7 +12,7 @@ export function FaqAccordion() {
       {faqItems.map((item, idx) => {
         const isOpen = openIndex === idx;
         return (
-          <div key={item.question}>
+          <div key={`${idx}-${item.question}`}>
             <button
               type="button"
               onClick={() => setOpenIndex((prev) => (prev === idx ? -1 : idx))}

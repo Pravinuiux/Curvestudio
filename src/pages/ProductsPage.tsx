@@ -1,5 +1,5 @@
 import { AlertCircle, ArrowUpRight, LayoutGrid, List, RefreshCw, Search, X } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ProductCard } from '../components/ProductCard.tsx';
 import { ProductPreview } from '../components/ProductPreview.tsx';
 import { ProductsTunnelHero } from '../components/ProductsTunnelHero.tsx';
@@ -7,7 +7,8 @@ import { Reveal } from '../components/Reveal.tsx';
 import { Seo } from '../components/Seo.tsx';
 import { categoryLabels, formatPrice } from '../data/sampleProducts.ts';
 import { Link, useRouter } from '../lib/router.tsx';
-import type { Product, ProductCategory, ProductsApiResponse } from '../types/studio.ts';
+import { useSiteContent } from '../lib/SiteContentContext.tsx';
+import type { ProductCategory } from '../types/studio.ts';
 
 type FilterValue = 'all' | ProductCategory;
 type ViewMode = 'grid' | 'list';
@@ -22,6 +23,10 @@ const filters: Array<{ label: string; value: FilterValue }> = [
 
 export function ProductsPage() {
   const { search, navigate } = useRouter();
+  const { sitePages, products: allProducts, productsLoading, productsFromDb, refreshSiteContent } =
+    useSiteContent();
+  const productsCopy = sitePages.products;
+
   const initialCategory = useMemo<FilterValue>(() => {
     const param = new URLSearchParams(search).get('category');
     if (
@@ -38,52 +43,18 @@ export function ProductsPage() {
   const [activeFilter, setActiveFilter] = useState<FilterValue>(initialCategory);
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [query, setQuery] = useState('');
-  const [products, setProducts] = useState<Product[]>([]);
-  const [dataSource, setDataSource] = useState<'supabase' | 'sample_dev' | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     setActiveFilter(initialCategory);
   }, [initialCategory]);
 
-  const fetchProducts = useCallback(async (filter: FilterValue) => {
-    setLoading(true);
-    setLoadError(null);
-    const url =
-      filter === 'all'
-        ? '/api/products'
-        : `/api/products?category=${encodeURIComponent(filter)}`;
+  const loading = productsLoading;
+  const loadError: string | null = null;
+  const dataSource: 'supabase' | 'sample_dev' | null = productsFromDb ? null : 'sample_dev';
 
-    try {
-      const res = await fetch(url);
-      const data = (await res.json().catch(() => null)) as
-        | (ProductsApiResponse & { error?: string })
-        | null;
-
-      if (!res.ok) {
-        throw new Error(
-          data?.error || 'Products could not be loaded from the catalogue server.',
-        );
-      }
-      setProducts(Array.isArray(data?.products) ? data.products : []);
-      setDataSource(data?.source || null);
-    } catch (err) {
-      setProducts([]);
-      setDataSource(null);
-      setLoadError(
-        err instanceof Error
-          ? err.message
-          : 'Products could not be loaded right now. Please try again.',
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchProducts(activeFilter);
-  }, [activeFilter, fetchProducts]);
+  const fetchProducts = () => {
+    void refreshSiteContent();
+  };
 
   const handleFilterChange = (value: FilterValue) => {
     setActiveFilter(value);
@@ -92,14 +63,18 @@ export function ProductsPage() {
   };
 
   const filteredProducts = useMemo(() => {
+    const byCategory =
+      activeFilter === 'all'
+        ? allProducts
+        : allProducts.filter((p) => p.category === activeFilter);
     const trimmed = query.trim().toLowerCase();
-    if (!trimmed) return products;
-    return products.filter(
+    if (!trimmed) return byCategory;
+    return byCategory.filter(
       (p) =>
         p.name.toLowerCase().includes(trimmed) ||
         p.short_description.toLowerCase().includes(trimmed),
     );
-  }, [products, query]);
+  }, [allProducts, activeFilter, query]);
 
   return (
     <div>
@@ -152,8 +127,8 @@ export function ProductsPage() {
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search products"
-                  aria-label="Search products"
+                  placeholder={productsCopy.searchPlaceholder}
+                  aria-label={productsCopy.searchPlaceholder}
                   className="form-input rounded-xl pl-10 pr-10 text-text-primary"
                 />
                 {query && (
@@ -234,7 +209,7 @@ export function ProductsPage() {
               <p className="mt-2 text-sm leading-relaxed text-text-secondary">{loadError}</p>
               <button
                 type="button"
-                onClick={() => fetchProducts(activeFilter)}
+                onClick={fetchProducts}
                 className="btn-secondary mt-6"
               >
                 <RefreshCw className="h-4 w-4" />
@@ -244,10 +219,10 @@ export function ProductsPage() {
           ) : filteredProducts.length === 0 ? (
             <div className="surface-card py-16 text-center px-6">
               <h2 className="font-display text-xl font-semibold text-text-primary">
-                No matching products
+                {productsCopy.emptyTitle}
               </h2>
               <p className="mt-2 text-sm text-text-secondary">
-                Try switching categories or clearing your search term.
+                {productsCopy.emptySubtitle}
               </p>
               <button
                 type="button"

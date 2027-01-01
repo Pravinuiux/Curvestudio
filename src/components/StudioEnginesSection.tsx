@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '../lib/router.tsx';
+import { useSiteContent } from '../lib/SiteContentContext.tsx';
 
 function clamp01(v: number): number {
   return Math.max(0, Math.min(1, v));
@@ -67,6 +68,8 @@ function ProductsGeometryMark() {
  *   and Digital Products — strictly in Black (#000000), White (#FFFFFF), and Signal Orange (#FF5500).
  */
 export function StudioEnginesSection() {
+  const { sitePages } = useSiteContent();
+  const home = sitePages.home;
   const trackRef = useRef<HTMLElement | null>(null);
   const pathRef = useRef<SVGPathElement | null>(null);
   const textRef = useRef<SVGTextElement | null>(null);
@@ -97,7 +100,7 @@ export function StudioEnginesSection() {
     }
     window.addEventListener('resize', measure, { passive: true });
     return () => window.removeEventListener('resize', measure);
-  }, []);
+  }, [home.enginesHeading]);
 
   /* Scroll-linked progress with silky RAF easing */
   useEffect(() => {
@@ -158,14 +161,13 @@ export function StudioEnginesSection() {
       <section className="section-divider py-20 md:py-28">
         <div className="container-studio">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="eyebrow-label">Studio overview</p>
+            <p className="eyebrow-label">{home.enginesEyebrow}</p>
             <h2 className="mt-3 section-heading text-text-primary">
-              Two creative engines under one roof
+              {home.enginesHeading}
               <span className="text-[#FF5500]">.</span>
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-text-secondary md:text-[15px]">
-              Custom client craft paired with our own catalogue of ready-to-launch digital
-              products, books, and printables.
+              {home.enginesSubtitle}
             </p>
           </div>
 
@@ -177,10 +179,10 @@ export function StudioEnginesSection() {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <span className="font-mono text-xs font-semibold uppercase tracking-[0.06em]">
-                    01 · Custom studio work
+                    {home.engine1Label}
                   </span>
                   <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
-                    Creative Services
+                    {home.engine1Title}
                   </h3>
                 </div>
                 <ArrowUpRight className="mt-1 h-5 w-5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -189,8 +191,7 @@ export function StudioEnginesSection() {
                 <ServicesGeometryMark />
               </div>
               <p className="text-sm leading-relaxed text-black/80 md:text-[15px]">
-                Branding, custom websites, Android and iOS mobile apps, social media creatives,
-                print collateral, and book publication design tailored to your business.
+                {home.engine1Body}
               </p>
             </Link>
 
@@ -201,10 +202,10 @@ export function StudioEnginesSection() {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <span className="font-mono text-xs font-semibold uppercase tracking-[0.06em] text-[#FF5500]">
-                    02 · Built in-house
+                    {home.engine2Label}
                   </span>
                   <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
-                    Digital Products
+                    {home.engine2Title}
                   </h3>
                 </div>
                 <ArrowUpRight className="mt-1 h-5 w-5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#FF5500]" />
@@ -213,8 +214,7 @@ export function StudioEnginesSection() {
                 <ProductsGeometryMark />
               </div>
               <p className="text-sm leading-relaxed text-black/75 md:text-[15px]">
-                Ready-made websites, mobile apps, digital and print books, and printable
-                planners ready to explore.
+                {home.engine2Body}
               </p>
             </Link>
           </div>
@@ -247,7 +247,7 @@ export function StudioEnginesSection() {
         <div className="relative z-20 flex shrink-0 items-center justify-between gap-4 px-5 pt-5 sm:px-8 lg:px-12 lg:pt-7">
           <div className="flex items-center gap-2.5">
             <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#FF5500]" />
-            <span className="eyebrow-label">Studio Overview</span>
+            <span className="eyebrow-label">{home.enginesEyebrow}</span>
           </div>
           <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-text-muted">
             {progress < 0.58 ? 'Scroll to reveal' : '02 Engines'}
@@ -265,8 +265,7 @@ export function StudioEnginesSection() {
               transform: `translate3d(0, ${((1 - introOpacity) * -18).toFixed(1)}px, 0)`,
             }}
           >
-            Custom client craft paired with our own catalogue of ready-to-launch digital
-            products, books, and printables.
+            {home.enginesSubtitle}
           </p>
 
           {/* Act 1: Giant Arched SVG Text Path Sweeping Right → Left */}
@@ -304,7 +303,7 @@ export function StudioEnginesSection() {
                   href="#studio-engines-arc-path"
                   startOffset={`${textOffsetPx.toFixed(1)}px`}
                 >
-                  Two creative engines under one roof
+                  {home.enginesHeading}
                   <tspan fill="#FF5500">.</tspan>
                 </textPath>
               </text>
@@ -330,10 +329,10 @@ export function StudioEnginesSection() {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-black/80">
-                        01 · Custom studio work
+                        {home.engine1Label}
                       </span>
                       <h3 className="mt-1.5 font-display text-2xl font-semibold leading-tight tracking-[-0.03em] sm:mt-2 sm:text-3xl lg:text-[34px]">
-                        Creative Services
+                        {home.engine1Title}
                       </h3>
                     </div>
                     <ArrowUpRight className="mt-1 h-5 w-5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -344,9 +343,7 @@ export function StudioEnginesSection() {
                   </div>
 
                   <p className="text-[13px] leading-relaxed text-black/82 sm:text-sm lg:text-[15px]">
-                    Branding, custom websites, Android and iOS mobile apps, social media
-                    creatives, print collateral, and book publication design tailored to your
-                    business.
+                    {home.engine1Body}
                   </p>
                 </Link>
               </div>
@@ -367,10 +364,10 @@ export function StudioEnginesSection() {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[#FF5500]">
-                        02 · Built in-house
+                        {home.engine2Label}
                       </span>
                       <h3 className="mt-1.5 font-display text-2xl font-semibold leading-tight tracking-[-0.03em] sm:mt-2 sm:text-3xl lg:text-[34px]">
-                        Digital Products
+                        {home.engine2Title}
                       </h3>
                     </div>
                     <ArrowUpRight className="mt-1 h-5 w-5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#FF5500]" />
@@ -381,8 +378,7 @@ export function StudioEnginesSection() {
                   </div>
 
                   <p className="text-[13px] leading-relaxed text-black/75 sm:text-sm lg:text-[15px]">
-                    Ready-made websites, mobile apps, digital and print books, and printable
-                    planners ready to explore.
+                    {home.engine2Body}
                   </p>
                 </Link>
               </div>

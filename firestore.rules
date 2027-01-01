@@ -1,0 +1,342 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net — default deny everything unless explicitly allowed below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Hardened Helpers
+    // -------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner() {
+      return isSignedIn()
+        && request.auth.token.email == 'pravinpoco@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidMediaUrl(val) {
+      return val is string
+        && val.size() <= 1000
+        && (val.size() == 0 || val.matches('^(https?://|/src/assets/|/assets/|/uploads/).+$'));
+    }
+
+    function isValidNullableMediaUrl(val) {
+      return val == null || isValidMediaUrl(val);
+    }
+
+    function isValidExternalUrl(val) {
+      return val is string
+        && val.size() <= 1000
+        && (val.size() == 0 || val.matches('^https?://.+$'));
+    }
+
+    function isValidString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidNonEmptyString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    // -------------------------------------------------------------------------
+    // Product Validation Blueprint (synced with firebase-blueprint.json)
+    // -------------------------------------------------------------------------
+    function isValidProduct(data) {
+      let allowedKeys = [
+        'name',
+        'slug',
+        'category',
+        'short_description',
+        'description',
+        'price',
+        'currency',
+        'status',
+        'featured',
+        'is_sample',
+        'image_url',
+        'gallery_urls',
+        'preview_variant',
+        'features',
+        'specs',
+        'availability_note',
+        'android_status',
+        'ios_status',
+        'links',
+        'app_page',
+        'page_theme',
+        'sort_order',
+        'ownerEmail',
+        'createdAt',
+        'updatedAt'
+      ];
+      let requiredKeys = [
+        'name',
+        'slug',
+        'category',
+        'short_description',
+        'description',
+        'currency',
+        'status',
+        'featured',
+        'is_sample',
+        'gallery_urls',
+        'features',
+        'specs',
+        'links',
+        'sort_order',
+        'ownerEmail',
+        'createdAt',
+        'updatedAt'
+      ];
+      return data.keys().hasAll(requiredKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && isValidNonEmptyString(data.name, 120)
+        && isValidNonEmptyString(data.slug, 120)
+        && data.slug.matches('^[a-z0-9]+(?:-[a-z0-9]+)*$')
+        && data.category in ['websites', 'mobile-apps', 'books', 'printables']
+        && isValidString(data.short_description, 400)
+        && isValidString(data.description, 4000)
+        && (!('price' in data) || data.price == null || (data.price is number && data.price >= 0 && data.price <= 10000000))
+        && isValidNonEmptyString(data.currency, 8)
+        && data.currency.size() >= 3
+        && data.status in ['draft', 'published', 'coming_soon', 'archived']
+        && data.featured is bool
+        && data.is_sample is bool
+        && (!('image_url' in data) || isValidNullableMediaUrl(data.image_url))
+        && data.gallery_urls is list
+        && data.gallery_urls.size() <= 10
+        && (data.gallery_urls.size() == 0 || isValidMediaUrl(data.gallery_urls[0]))
+        && (!('preview_variant' in data) || data.preview_variant == null || data.preview_variant in ['website-grid', 'mobile-notes', 'book-manual', 'printable-sprint'])
+        && data.features is list
+        && data.features.size() <= 20
+        && (data.features.size() == 0 || isValidString(data.features[0], 240))
+        && data.specs is list
+        && data.specs.size() <= 20
+        && (data.specs.size() == 0 || data.specs[0] is map)
+        && (!('availability_note' in data) || data.availability_note == null || isValidString(data.availability_note, 500))
+        && (!('android_status' in data) || data.android_status == null || data.android_status in ['available', 'coming_soon', 'unavailable'])
+        && (!('ios_status' in data) || data.ios_status == null || data.ios_status in ['available', 'coming_soon', 'unavailable'])
+        && data.links is list
+        && data.links.size() <= 10
+        && (data.links.size() == 0 || data.links[0] is map)
+        && (!('app_page' in data) || data.app_page == null || (data.app_page is map && data.app_page.keys().size() <= 30))
+        && (!('page_theme' in data) || data.page_theme == null || (data.page_theme is map && data.page_theme.keys().size() <= 6))
+        && data.sort_order is number
+        && data.sort_order >= 0
+        && data.sort_order <= 10000
+        && data.ownerEmail == 'pravinpoco@gmail.com'
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // SiteConfig Validation Blueprint (single document: /siteConfig/global)
+    // -------------------------------------------------------------------------
+    function isValidSiteImagesMap(images) {
+      let keys = ['homeAboutSpotlight', 'aboutStory', 'featuredAppIcon', 'brandLogo'];
+      return images is map
+        && images.keys().hasAll(keys)
+        && images.keys().hasOnly(keys)
+        && isValidMediaUrl(images.homeAboutSpotlight)
+        && isValidMediaUrl(images.aboutStory)
+        && isValidMediaUrl(images.featuredAppIcon)
+        && isValidMediaUrl(images.brandLogo);
+    }
+
+    function isValidSiteContentMap(content) {
+      let keys = [
+        'brandName',
+        'domain',
+        'tagline',
+        'heroTitleLine1',
+        'heroTitleLine2',
+        'heroSubtitle',
+        'homeAboutTitle',
+        'homeAboutBody',
+        'contactEmail',
+        'contactPhone',
+        'whatsappUrl',
+        'instagramUrl',
+        'linkedinUrl',
+        'xUrl',
+        'creatlyNote',
+        'amazonNote'
+      ];
+      return content is map
+        && content.keys().hasAll(keys)
+        && content.keys().hasOnly(keys)
+        && isValidString(content.brandName, 80)
+        && isValidString(content.domain, 100)
+        && isValidString(content.tagline, 200)
+        && isValidString(content.heroTitleLine1, 120)
+        && isValidString(content.heroTitleLine2, 120)
+        && isValidString(content.heroSubtitle, 400)
+        && isValidString(content.homeAboutTitle, 120)
+        && isValidString(content.homeAboutBody, 600)
+        && isValidString(content.contactEmail, 160)
+        && isValidString(content.contactPhone, 40)
+        && isValidExternalUrl(content.whatsappUrl)
+        && isValidExternalUrl(content.instagramUrl)
+        && isValidExternalUrl(content.linkedinUrl)
+        && isValidExternalUrl(content.xUrl)
+        && isValidString(content.creatlyNote, 300)
+        && isValidString(content.amazonNote, 300);
+    }
+
+    function isValidSiteConfig(data) {
+      let keys = ['images', 'teamMembers', 'tunnelTiles', 'content', 'ownerEmail', 'updatedAt'];
+      return data.keys().hasAll(keys)
+        && data.keys().hasOnly(keys)
+        && isValidSiteImagesMap(data.images)
+        && data.teamMembers is list
+        && data.teamMembers.size() <= 12
+        && (data.teamMembers.size() == 0 || data.teamMembers[0] is map)
+        && data.tunnelTiles is list
+        && data.tunnelTiles.size() <= 16
+        && (data.tunnelTiles.size() == 0 || data.tunnelTiles[0] is map)
+        && isValidSiteContentMap(data.content)
+        && data.ownerEmail == 'pravinpoco@gmail.com'
+        && data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules: /products/{productId}
+    // -------------------------------------------------------------------------
+    match /products/{productId} {
+      allow get: if isValidId(productId) && (
+        isOwner() || (resource != null && resource.data.status in ['published', 'coming_soon'])
+      );
+
+      allow list: if (resource.data.status in ['published', 'coming_soon']) || isOwner();
+
+      allow create: if isOwner()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().ownerEmail == existing().ownerEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'slug',
+          'category',
+          'short_description',
+          'description',
+          'price',
+          'currency',
+          'status',
+          'featured',
+          'is_sample',
+          'image_url',
+          'gallery_urls',
+          'preview_variant',
+          'features',
+          'specs',
+          'availability_note',
+          'android_status',
+          'ios_status',
+          'links',
+          'app_page',
+          'page_theme',
+          'sort_order',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwner() && isValidId(productId);
+    }
+
+    function isValidSitePages(data) {
+      let keys = ['home', 'products', 'services', 'about', 'contact', 'privacy', 'ownerEmail', 'updatedAt'];
+      return data.keys().hasAll(keys)
+        && data.keys().hasOnly(keys)
+        && data.home is map
+        && data.home.keys().size() <= 50
+        && data.products is map
+        && data.products.keys().size() <= 20
+        && data.services is map
+        && data.services.keys().size() <= 20
+        && data.about is map
+        && data.about.keys().size() <= 30
+        && data.contact is map
+        && data.contact.keys().size() <= 20
+        && data.privacy is map
+        && data.privacy.keys().size() <= 10
+        && data.ownerEmail == 'pravinpoco@gmail.com'
+        && data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules: /siteConfig/{docId} (exclusively 'global' or 'pages')
+    // -------------------------------------------------------------------------
+    match /siteConfig/{docId} {
+      allow get: if docId == 'global' || docId == 'pages';
+      allow list: if false;
+
+      allow create: if isOwner()
+        && incoming().updatedAt == request.time
+        && (
+          (docId == 'global' && isValidSiteConfig(incoming()))
+          || (docId == 'pages' && isValidSitePages(incoming()))
+        );
+
+      allow update: if isOwner()
+        && incoming().ownerEmail == existing().ownerEmail
+        && incoming().updatedAt == request.time
+        && (
+          (
+            docId == 'global'
+            && isValidSiteConfig(incoming())
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'images',
+              'teamMembers',
+              'tunnelTiles',
+              'content',
+              'updatedAt'
+            ])
+          )
+          || (
+            docId == 'pages'
+            && isValidSitePages(incoming())
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'home',
+              'products',
+              'services',
+              'about',
+              'contact',
+              'privacy',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if false;
+    }
+  }
+}

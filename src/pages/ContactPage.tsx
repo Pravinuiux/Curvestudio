@@ -7,11 +7,20 @@ import {
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { Seo } from '../components/Seo.tsx';
-import { servicesList, siteConfig } from '../data/siteConfig.ts';
 import { useRouter } from '../lib/router.tsx';
+import { useSiteContent } from '../lib/SiteContentContext.tsx';
 
 export function ContactPage() {
   const { search } = useRouter();
+  const { siteConfig, sitePages } = useSiteContent();
+  const content = siteConfig.content;
+  const contactCopy = sitePages.contact;
+  const servicesList = sitePages.services.services;
+  const socialLinks = [
+    { label: 'Instagram', href: content.instagramUrl },
+    { label: 'LinkedIn', href: content.linkedinUrl },
+    { label: 'X', href: content.xUrl },
+  ].filter((item) => Boolean(item.href && /^https?:\/\//i.test(item.href)));
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -34,7 +43,7 @@ export function ContactPage() {
       );
       if (match) setServiceType(match.title);
     }
-  }, [search]);
+  }, [search, servicesList]);
 
   const validateClient = () => {
     const next: Record<string, string> = {};
@@ -102,8 +111,7 @@ export function ContactPage() {
     }
   };
 
-  const hasDirectContact =
-    Boolean(siteConfig.contact.email) || Boolean(siteConfig.contact.whatsappUrl);
+  const hasDirectContact = Boolean(content.contactEmail) || Boolean(content.whatsappUrl);
 
   return (
     <div>
@@ -117,13 +125,12 @@ export function ContactPage() {
         <div aria-hidden="true" className="orionix-glow-backdrop" />
         <div className="container-studio relative z-10">
           <div className="max-w-3xl">
-            <p className="eyebrow-label">Contact</p>
+            <p className="eyebrow-label">{contactCopy.heroEyebrow}</p>
             <h1 className="mt-3 page-heading text-text-primary">
-              Let&apos;s talk about your next project.
+              {contactCopy.heroHeading}
             </h1>
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-text-secondary md:text-lg">
-              Drop your name and email—everything else is optional. We&apos;ll reply with
-              clear next steps.
+              {contactCopy.heroSubtitle}
             </p>
           </div>
         </div>
@@ -297,10 +304,10 @@ export function ContactPage() {
                       disabled={submitting}
                       className="btn-primary min-h-[48px] px-8"
                     >
-                      {submitting ? 'Sending enquiry...' : 'Send project enquiry'}
+                      {submitting ? 'Sending enquiry...' : contactCopy.submitLabel}
                     </button>
                     <p className="text-xs text-text-muted">
-                      Your enquiry is stored privately and never displayed publicly.
+                      {contactCopy.privacyHint}
                     </p>
                   </div>
                 </form>
@@ -311,28 +318,28 @@ export function ContactPage() {
             <aside className="space-y-6 lg:col-span-5">
               <div className="surface-card p-6 md:p-8">
                 <h2 className="font-display text-lg font-semibold text-text-primary">
-                  Direct contact
+                  {contactCopy.directTitle}
                 </h2>
                 {hasDirectContact ? (
                   <div className="mt-5 space-y-4">
-                    {siteConfig.contact.email && (
+                    {content.contactEmail && (
                       <a
-                        href={`mailto:${siteConfig.contact.email}`}
+                        href={`mailto:${content.contactEmail}`}
                         className="flex items-start gap-3 rounded-xl border border-border-subtle bg-bg-secondary p-4 transition-colors hover:border-border-default"
                       >
                         <Mail className="mt-0.5 h-5 w-5 shrink-0 text-brand-accent" />
                         <div>
                           <p className="text-xs font-medium text-text-muted">Email</p>
                           <p className="mt-0.5 break-all text-sm font-medium text-text-primary">
-                            {siteConfig.contact.email}
+                            {content.contactEmail}
                           </p>
                         </div>
                       </a>
                     )}
 
-                    {siteConfig.contact.whatsappUrl && (
+                    {content.whatsappUrl && (
                       <a
-                        href={siteConfig.contact.whatsappUrl}
+                        href={content.whatsappUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex items-start gap-3 rounded-xl border border-border-subtle bg-bg-secondary p-4 transition-colors hover:border-border-default"
@@ -341,7 +348,7 @@ export function ContactPage() {
                         <div>
                           <p className="text-xs font-medium text-text-muted">WhatsApp</p>
                           <p className="mt-0.5 inline-flex items-center gap-1 text-sm font-medium text-text-primary">
-                            {siteConfig.contact.phone || 'Message on WhatsApp'}
+                            {content.contactPhone || 'Message on WhatsApp'}
                             <ArrowUpRight className="h-3.5 w-3.5 text-text-muted" />
                           </p>
                         </div>
@@ -350,27 +357,18 @@ export function ContactPage() {
                   </div>
                 ) : (
                   <p className="mt-3 text-sm leading-relaxed text-text-secondary">
-                    Use the project enquiry form to reach Curve Studio. Verified email and
-                    WhatsApp links appear automatically once configured via{' '}
-                    <code className="rounded bg-bg-secondary px-1.5 py-0.5 text-xs text-brand-accent">
-                      VITE_CONTACT_EMAIL
-                    </code>{' '}
-                    and{' '}
-                    <code className="rounded bg-bg-secondary px-1.5 py-0.5 text-xs text-brand-accent">
-                      VITE_CONTACT_WHATSAPP
-                    </code>
-                    .
+                    {contactCopy.emptyDirectNote}
                   </p>
                 )}
               </div>
 
-              {siteConfig.social.length > 0 && (
+              {socialLinks.length > 0 && (
                 <div className="surface-card p-6 md:p-8">
                   <h2 className="font-display text-lg font-semibold text-text-primary">
-                    Social profiles
+                    {contactCopy.socialTitle}
                   </h2>
                   <ul className="mt-4 divide-y divide-border-subtle">
-                    {siteConfig.social.map((item) => (
+                    {socialLinks.map((item) => (
                       <li key={item.label}>
                         <a
                           href={item.href}

@@ -3,7 +3,11 @@ import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ProductCategory } from './src/types/studio.ts';
-import { sendEnquiryNotification } from './server/mailer.ts';
+import {
+  getResendConfigStatus,
+  sendEnquiryNotification,
+  sendTestEnquiryEmail,
+} from './server/mailer.ts';
 import { checkPersistentRateLimit } from './server/rateLimit.ts';
 import {
   DatabaseConfigurationError,
@@ -15,6 +19,17 @@ import {
   markEnquiryEmailNotified,
   saveEnquiry,
 } from './server/store.ts';
+import {
+  handleDeleteAppUpload,
+  handleDeleteUpload,
+  handleListAppUploads,
+  handleListUploads,
+  handleServeAppUpload,
+  handleServeUpload,
+  handleUploadAppFile,
+  handleUploadImage,
+  verifyOwnerRequest,
+} from './server/uploads.ts';
 import { validateEnquiryPayload } from './server/validation.ts';
 
 const VALID_CATEGORIES = new Set<ProductCategory>([
@@ -57,6 +72,12 @@ function getStaticRouteMeta(pathname: string): { title: string; description: str
         title: 'Digital Products — Curve Studio',
         description:
           'Explore ready-made business websites, mobile applications, books, and printable planning kits from Curve Studio.',
+      };
+    case '/work':
+      return {
+        title: 'Our Work — Curve Studio',
+        description:
+          'Selected brand identities, packaging campaigns, editorial visuals, and digital websites crafted by Curve Studio.',
       };
     case '/services':
       return {
@@ -135,28 +156,118 @@ async function createApp() {
   const app = express();
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
-  app.use(express.json({ limit: '100kb' }));
-
   app.use((_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     next();
   });
 
+  // Owner-authenticated direct mobile app package uploads (.apk / .ipa, max 150MB)
+  app.post(
+    '/api/uploads/apps',
+    express.raw({
+      type: [
+        'application/vnd.android.package-archive',
+        'application/octet-stream',
+        'application/x-ios-app',
+        'application/zip',
+      ],
+      limit: '150mb',
+    }),
+    handleUploadAppFile,
+  );
+  app.get('/api/uploads/apps', handleListAppUploads);
+  app.delete('/api/uploads/apps/:filename', handleDeleteAppUpload);
+  app.get('/uploads/apps/:filename', handleServeAppUpload);
+
+  // Owner-authenticated direct image uploads (strict 5MB binary limit + magic-byte validation)
+  app.post(
+    '/api/uploads',
+    express.raw({
+      type: ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'application/octet-stream'],
+      limit: '5mb',
+    }),
+    handleUploadImage,
+  );
+  app.get('/api/uploads', handleListUploads);
+  app.delete('/api/uploads/:filename', handleDeleteUpload);
+  app.get('/uploads/:filename', handleServeUpload);
+
+  app.use(express.json({ limit: '100kb' }));
+
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });
+  });
+
+  // Owner-only Resend email configuration status & test send
+  const testEmailCooldownByUid = new Map<string, number>();
+
+  app.get('/api/admin/email-status', async (req, res) => {
+    const owner = await verifyOwnerRequest(req);
+    if (!owner) {
+      res.status(401).json({ error: 'Owner authentication required.' });
+      return;
+    }
+    res.json(getResendConfigStatus());
+  });
+
+  app.post('/api/admin/email-test', async (req, res) => {
+    const owner = await verifyOwnerRequest(req);
+    if (!owner) {
+      res.status(401).json({ error: 'Owner authentication required.' });
+      return;
+    }
+
+    if (!getResendConfigStatus().configured) {
+      res.status(503).json({
+        ok: false,
+        reason: 'not_configured',
+        error: 'RESEND_API_KEY is not configured in Settings → Secrets yet.',
+      });
+      return;
+    }
+
+    const now = Date.now();
+    const lastSentAt = testEmailCooldownByUid.get(owner.uid) || 0;
+    if (now - lastSentAt < 15_000) {
+      const waitSec = Math.ceil((15_000 - (now - lastSentAt)) / 1000);
+      res.status(429).json({
+        ok: false,
+        error: `Please wait ${waitSec}s before sending another test email.`,
+      });
+      return;
+    }
+
+    testEmailCooldownByUid.set(owner.uid, now);
+    const result = await sendTestEnquiryEmail(owner.email);
+    if (!result.sent) {
+      res.status(result.reason === 'not_configured' ? 503 : 502).json({
+        ok: false,
+        recipient: result.recipient,
+        reason: result.reason,
+        error: result.errorMessage || 'Unable to send test email.',
+      });
+      return;
+    }
+
+    res.json({
+      ok: true,
+      recipient: result.recipient,
+      messageId: result.messageId,
+      message: `Test email sent to ${result.recipient}.`,
+    });
   });
 
   app.get('/robots.txt', (_req, res) => {
     const origin = getSiteOrigin();
     res.type('text/plain').send(
-      `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`,
+      `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\n\nSitemap: ${origin}/sitemap.xml\n`,
     );
   });
 
   app.get('/sitemap.xml', async (_req, res) => {
     const origin = getSiteOrigin();
-    const staticPaths = ['/', '/products', '/services', '/about', '/contact', '/privacy'];
+    const staticPaths = ['/', '/products', '/work', '/services', '/about', '/contact', '/privacy'];
     const entries = staticPaths.map((p) => `${origin}${p}`);
 
     try {

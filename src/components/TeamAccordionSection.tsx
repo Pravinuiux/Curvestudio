@@ -1,64 +1,17 @@
 import { useState } from 'react';
+import { useSiteContent } from '../lib/SiteContentContext.tsx';
 import { Reveal } from './Reveal.tsx';
 import { SafeImage } from './SafeImage.tsx';
 
-interface TeamMember {
-  number: string;
-  role: string;
-  shortRole: string;
-  summary: string;
-  image: string;
-}
-
-const teamMembers: TeamMember[] = [
-  {
-    number: '01',
-    role: 'Founder',
-    shortRole: 'Founder',
-    summary:
-      'Leads creative direction, product vision, and studio strategy from first idea through launch.',
-    image: '/src/assets/images/team_founder_1798473908990.jpg',
-  },
-  {
-    number: '02',
-    role: 'Product Designer',
-    shortRole: 'Product',
-    summary:
-      'Shapes clear user journeys, interface systems, and calm everyday digital experiences.',
-    image: '/src/assets/images/team_product_designer_1798473908158.jpg',
-  },
-  {
-    number: '03',
-    role: 'Fashion Designer',
-    shortRole: 'Fashion',
-    summary:
-      'Brings editorial silhouette sensibility, texture balance, and tactile visual direction.',
-    image: '/src/assets/images/team_fashion_designer_1798473908126.jpg',
-  },
-  {
-    number: '04',
-    role: 'Software Developer',
-    shortRole: 'Developer',
-    summary:
-      'Engineers fast, accessible web and mobile applications built cleanly for real-world use.',
-    image: '/src/assets/images/team_software_developer_1798473908582.jpg',
-  },
-  {
-    number: '05',
-    role: 'Digital Marketing Executive',
-    shortRole: 'Marketing',
-    summary:
-      'Drives thoughtful launch campaigns, brand storytelling, and measurable audience reach.',
-    image: '/src/assets/images/team_digital_marketing_1798473909519.jpg',
-  },
-];
-
 /**
  * Interactive expanding portrait accordion for the About page "Our Team" section,
- * modeled after the uploaded video reference. Hovering (or tapping on mobile) expands
- * any role strip smoothly to reveal the full portrait and discipline summary.
+ * modeled after the uploaded video reference. Portraits and role text are live-editable
+ * from the owner-only Admin Panel.
  */
 export function TeamAccordionSection() {
+  const { siteConfig, sitePages } = useSiteContent();
+  const about = sitePages.about;
+  const teamMembers = siteConfig.teamMembers;
   const [activeIndex, setActiveIndex] = useState(0);
 
   return (
@@ -66,15 +19,14 @@ export function TeamAccordionSection() {
       <div className="container-studio">
         <Reveal className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <p className="eyebrow-label">Our Team</p>
+            <p className="eyebrow-label">{about.teamEyebrow}</p>
             <h2 className="mt-3 section-heading text-text-primary">
-              The roles behind the craft
+              {about.teamHeading}
               <span className="text-[#FF5500]">.</span>
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-text-secondary md:text-[15px]">
-            A multidisciplinary studio spanning strategy, product design, fashion direction,
-            engineering, and digital growth.
+            {about.teamSubtitle}
           </p>
         </Reveal>
 
@@ -186,7 +138,7 @@ export function TeamAccordionSection() {
         </Reveal>
 
         <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.08em] text-text-muted">
-          Representative sample portraits shown · Verified member profiles added upon approval
+          {about.teamNote}
         </p>
       </div>
     </section>

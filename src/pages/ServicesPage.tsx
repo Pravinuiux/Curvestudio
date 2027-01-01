@@ -4,10 +4,13 @@ import { OrionixCard } from '../components/OrionixCard.tsx';
 import { Reveal } from '../components/Reveal.tsx';
 import { Seo } from '../components/Seo.tsx';
 import { ServicesArcCarousel } from '../components/ServicesArcCarousel.tsx';
-import { servicesList } from '../data/siteConfig.ts';
 import { Link } from '../lib/router.tsx';
+import { useSiteContent } from '../lib/SiteContentContext.tsx';
 
 export function ServicesPage() {
+  const { sitePages } = useSiteContent();
+  const servicesCopy = sitePages.services;
+  const servicesList = servicesCopy.services;
   useEffect(() => {
     if (typeof window !== 'undefined' && window.location.hash) {
       const id = window.location.hash.replace('#', '');
@@ -30,13 +33,12 @@ export function ServicesPage() {
         <div aria-hidden="true" className="orionix-glow-backdrop" />
         <div className="container-studio relative z-10">
           <div className="max-w-3xl">
-            <p className="eyebrow-label">Creative Services</p>
+            <p className="eyebrow-label">{servicesCopy.heroEyebrow}</p>
             <h1 className="mt-3 page-heading text-text-primary">
-              Design and engineering tailored to your project.
+              {servicesCopy.heroHeading}
             </h1>
             <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-text-secondary md:text-lg">
-              We partner with businesses, founders, authors, and independent creators across
-              six core creative and digital disciplines.
+              {servicesCopy.heroSubtitle}
             </p>
           </div>
 
@@ -140,15 +142,14 @@ export function ServicesPage() {
         <div className="container-studio">
           <div className="orionix-cta-panel px-6 py-14 text-center sm:px-12 md:py-20">
             <h2 className="section-heading text-[#FFFFFF]">
-              Not sure which service fits best?
+              {servicesCopy.ctaHeading}
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/75 md:text-base">
-              Share a brief summary of what you are building and we will help shape the right
-              scope together.
+              {servicesCopy.ctaSubtitle}
             </p>
             <div className="mt-8">
               <Link to="/contact" className="btn-primary w-full px-7 sm:w-auto">
-                Start a conversation
+                {servicesCopy.ctaLabel}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>

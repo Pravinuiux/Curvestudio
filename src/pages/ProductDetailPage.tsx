@@ -4,9 +4,9 @@ import {
   ArrowUpRight,
   Check,
   ExternalLink,
-  Smartphone,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { MobileAppLandingPage } from '../components/MobileAppLandingPage.tsx';
 import { ProductCard } from '../components/ProductCard.tsx';
 import { ProductPreview } from '../components/ProductPreview.tsx';
 import { Seo } from '../components/Seo.tsx';
@@ -16,8 +16,10 @@ import {
   formatPrice,
   isSafeExternalUrl,
 } from '../data/sampleProducts.ts';
-import { siteConfig } from '../data/siteConfig.ts';
+import { siteConfig as staticSiteConfig } from '../data/siteConfig.ts';
+import { buildProductThemeStyle } from '../lib/productTheme.ts';
 import { Link } from '../lib/router.tsx';
+import { useSiteContent } from '../lib/SiteContentContext.tsx';
 import type { Product, ProductDetailApiResponse } from '../types/studio.ts';
 
 interface ProductDetailPageProps {
@@ -25,6 +27,7 @@ interface ProductDetailPageProps {
 }
 
 export function ProductDetailPage({ slug }: ProductDetailPageProps) {
+  const { products: liveProducts, productsLoading, siteConfig } = useSiteContent();
   const [product, setProduct] = useState<Product | null>(null);
   const [related, setRelated] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -34,11 +37,24 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
   const [previewTab, setPreviewTab] = useState<'overview' | 'sheets'>('overview');
 
   useEffect(() => {
+    if (productsLoading) return;
     let active = true;
     setLoading(true);
     setNotFound(false);
     setLoadError(null);
     setPreviewTab('overview');
+
+    const localMatch = liveProducts.find((p) => p.slug === slug);
+    if (localMatch) {
+      setProduct(localMatch);
+      setRelated(
+        liveProducts
+          .filter((p) => p.id !== localMatch.id && p.category === localMatch.category)
+          .slice(0, 3),
+      );
+      setLoading(false);
+      return;
+    }
 
     fetch(`/api/products/${encodeURIComponent(slug)}`)
       .then(async (res) => {
@@ -78,7 +94,7 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [slug, liveProducts, productsLoading]);
 
   const structuredData = useMemo(() => {
     if (!product || product.is_sample) return null;
@@ -88,7 +104,7 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
       name: product.name,
       description: product.short_description,
       category: categoryLabels[product.category],
-      url: `${siteConfig.siteUrl}/products/${product.slug}`,
+      url: `${staticSiteConfig.siteUrl}/products/${product.slug}`,
     };
     if (product.price !== null) {
       data.offers = {
@@ -103,6 +119,8 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
     }
     return data;
   }, [product]);
+
+  const themeStyle = useMemo(() => buildProductThemeStyle(product?.page_theme), [product?.page_theme]);
 
   if (loading) {
     return (
@@ -158,13 +176,26 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
     );
   }
 
+  if (product.category === 'mobile-apps') {
+    return (
+      <>
+        <Seo
+          title={`${product.name} — Curve Studio`}
+          description={product.short_description}
+          path={`/products/${product.slug}`}
+          type="product"
+          structuredData={structuredData}
+        />
+        <MobileAppLandingPage product={product} related={related} />
+      </>
+    );
+  }
+
   const categoryLabel = categoryLabels[product.category];
   const priceLabel = formatPrice(product.price, product.currency);
   const safeLinks = product.links.filter((l) => l.is_active && isSafeExternalUrl(l.url));
 
   const liveDemoLink = safeLinks.find((l) => l.action_type === 'live_demo');
-  const androidLink = safeLinks.find((l) => l.action_type === 'android_download');
-  const iosLink = safeLinks.find((l) => l.action_type === 'ios_download');
   const digitalEditionLink = safeLinks.find((l) => l.action_type === 'digital_edition');
   const physicalEditionLink = safeLinks.find((l) => l.action_type === 'physical_edition');
   const digitalDownloadLink = safeLinks.find((l) => l.action_type === 'digital_download');
@@ -182,7 +213,10 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
       : 'Available';
 
   return (
-    <div className="py-10 md:py-16">
+    <div
+      className="product-themed-page bg-bg-primary py-10 text-text-primary md:py-16"
+      style={themeStyle}
+    >
       <Seo
         title={`${product.name} — Curve Studio`}
         description={product.short_description}
@@ -347,50 +381,6 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                   </>
                 )}
 
-                {product.category === 'mobile-apps' && (
-                  <>
-                    {product.android_status === 'available' && androidLink ? (
-                      <a
-                        href={androidLink.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn-primary w-full min-h-[48px]"
-                      >
-                        <Smartphone className="h-4 w-4" />
-                        {androidLink.label || 'Get it on Google Play'}
-                        <ArrowUpRight className="h-4 w-4" />
-                      </a>
-                    ) : (
-                      <div className="flex min-h-[48px] w-full items-center justify-center rounded-full border border-border-subtle bg-bg-secondary px-5 text-sm text-text-muted">
-                        Android ·{' '}
-                        {product.android_status === 'unavailable'
-                          ? 'Unavailable'
-                          : 'Coming Soon'}
-                      </div>
-                    )}
-
-                    {product.ios_status === 'available' && iosLink ? (
-                      <a
-                        href={iosLink.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn-outline w-full min-h-[48px]"
-                      >
-                        <Smartphone className="h-4 w-4" />
-                        {iosLink.label || 'Download on App Store'}
-                        <ArrowUpRight className="h-4 w-4" />
-                      </a>
-                    ) : (
-                      <div className="flex min-h-[48px] w-full items-center justify-center rounded-full border border-border-subtle bg-bg-secondary px-5 text-sm text-text-muted">
-                        iOS ·{' '}
-                        {product.ios_status === 'unavailable'
-                          ? 'Unavailable'
-                          : 'Coming Soon'}
-                      </div>
-                    )}
-                  </>
-                )}
-
                 {product.category === 'books' && (
                   <>
                     {digitalEditionLink ? (
@@ -425,8 +415,8 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                       </div>
                     )}
                     <p className="pt-1 text-xs leading-relaxed text-text-muted">
-                      {siteConfig.externalPlatforms.creatlyNote}{' '}
-                      {siteConfig.externalPlatforms.amazonNote}
+                      {siteConfig.content.creatlyNote}{' '}
+                      {siteConfig.content.amazonNote}
                     </p>
                   </>
                 )}
@@ -449,7 +439,7 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                       </div>
                     )}
                     <p className="pt-1 text-xs leading-relaxed text-text-muted">
-                      {siteConfig.externalPlatforms.creatlyNote}
+                      {siteConfig.content.creatlyNote}
                     </p>
                   </>
                 )}

@@ -1,7 +1,7 @@
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
-import { servicesList } from '../data/siteConfig.ts';
 import { Link } from '../lib/router.tsx';
+import { useSiteContent } from '../lib/SiteContentContext.tsx';
 
 interface CardTheme {
   surface: string;
@@ -56,6 +56,9 @@ const stackThemes: CardTheme[] = [
  *   and recede in depth as the next card glides over them during scrolling.
  */
 export function ServicesScrollStack() {
+  const { sitePages } = useSiteContent();
+  const home = sitePages.home;
+  const servicesList = sitePages.services.services;
   const sectionRef = useRef<HTMLElement | null>(null);
   const cardRefs = useRef<Array<HTMLElement | null>>([]);
   const progressFillRef = useRef<HTMLDivElement | null>(null);
@@ -126,7 +129,7 @@ export function ServicesScrollStack() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, []);
+  }, [servicesList.length]);
 
   const jumpToCard = (idx: number) => {
     const el = cardRefs.current[idx];
@@ -142,13 +145,12 @@ export function ServicesScrollStack() {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-14">
           {/* Left Sticky Column — Orionix live scroll progress & index */}
           <div className="lg:sticky lg:top-24 lg:col-span-4">
-            <p className="eyebrow-label">Our Services</p>
+            <p className="eyebrow-label">{home.servicesEyebrow}</p>
             <h2 className="mt-3 section-heading text-text-primary">
-              Six disciplines built to ship.
+              {home.servicesHeading}
             </h2>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-text-secondary md:text-[15px]">
-              Scroll through our core creative and engineering capabilities—every engagement
-              stacks strategy, design, and production craft.
+              {home.servicesSubtitle}
             </p>
 
             {/* Live animated numeral & vertical orange scroll rail (desktop) */}
@@ -205,7 +207,7 @@ export function ServicesScrollStack() {
 
             <div className="mt-8">
               <Link to="/services" className="btn-outline w-full sm:w-auto">
-                All service details
+                {home.servicesCta}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>

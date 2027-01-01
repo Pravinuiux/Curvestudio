@@ -1,13 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { processSteps } from '../data/siteConfig.ts';
-
-const stepFocusAreas: Record<string, string[]> = {
-  '01': ['Goals & Context', 'Audience Research', 'Constraints Audit'],
-  '02': ['Scope & Structure', 'Content Hierarchy', 'Technical Blueprint'],
-  '03': ['Visual Identity', 'Typography Systems', 'Interactive Prototypes'],
-  '04': ['Responsive Build', 'Web & Mobile Apps', 'Print Preparation'],
-  '05': ['Real-World Polish', 'Performance Tuning', 'Long-Term Care'],
-};
+import { useSiteContent } from '../lib/SiteContentContext.tsx';
 
 /**
  * Adds a gentle hold plateau around each integer step (0, 1, 2, 3, 4) so users
@@ -247,13 +239,16 @@ function StepSculpture({
  *   then glides the outgoing step cleanly up out of view as the next rises from below.
  */
 export function ProcessDialScroll() {
+  const { sitePages } = useSiteContent();
+  const home = sitePages.home;
+  const processSteps = home.processSteps;
   const trackRef = useRef<HTMLElement | null>(null);
   const [floatProgress, setFloatProgress] = useState(0); // eased 0 .. count - 1
   const [rawLinear, setRawLinear] = useState(0); // linear 0 .. 1 for progress bar
   const [reducedMotion, setReducedMotion] = useState(false);
 
-  const count = processSteps.length;
-  const maxStep = count - 1;
+  const count = Math.max(1, processSteps.length);
+  const maxStep = Math.max(1, count - 1);
   const angleStepDeg = 28;
   const wheelRadius = 320; // arc circle radius for left dial
 
@@ -329,13 +324,13 @@ export function ProcessDialScroll() {
     return (
       <section className="section-divider py-20 md:py-28">
         <div className="container-studio">
-          <p className="eyebrow-label">Process</p>
+          <p className="eyebrow-label">{home.processEyebrow}</p>
           <h2 className="mt-3 section-heading text-text-primary">
-            From idea to reality, in five clear steps.
+            {home.processHeading}
           </h2>
           <div className="mt-10 divide-y divide-border-subtle border-y border-border-subtle">
             {processSteps.map((step) => {
-              const tags = stepFocusAreas[step.number] || [];
+              const tags = step.tags || [];
               return (
                 <div
                   key={step.number}
@@ -389,7 +384,7 @@ export function ProcessDialScroll() {
         <div className="relative z-20 flex shrink-0 items-center justify-between gap-4 border-b border-border-subtle px-5 py-3.5 sm:px-8 lg:px-12 lg:py-4">
           <div className="flex items-center gap-2.5">
             <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#FF5500]" />
-            <span className="eyebrow-label">Process</span>
+            <span className="eyebrow-label">{home.processEyebrow}</span>
           </div>
 
           {/* Mobile/tablet clickable numeral dial strip */}
@@ -516,7 +511,7 @@ export function ProcessDialScroll() {
               const isVisible = opacity > 0.005;
               const blurPx = dist <= 0.08 ? 0 : Math.min(4, (dist - 0.08) * 6.5);
               const scale = Math.max(0.96, 1 - dist * 0.04);
-              const focusTags = stepFocusAreas[step.number] || [];
+              const focusTags = step.tags || [];
 
               return (
                 <article

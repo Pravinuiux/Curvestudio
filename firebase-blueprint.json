@@ -1,0 +1,216 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Digital product listed in the Curve Studio catalogue (website, mobile app, book, or printable).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the product."
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "description": "URL-safe unique product slug."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["websites", "mobile-apps", "books", "printables"],
+          "description": "Product category."
+        },
+        "short_description": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Concise summary shown on cards and listings."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Full product overview displayed on the detail page."
+        },
+        "price": {
+          "type": "number",
+          "description": "Listing price or null when free."
+        },
+        "currency": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 8,
+          "description": "ISO currency code such as INR or USD."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "published", "coming_soon", "archived"],
+          "description": "Publication visibility status."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the product appears in the Home page 3-card featured showcase."
+        },
+        "is_sample": {
+          "type": "boolean",
+          "description": "Flags whether the entry is a sample listing."
+        },
+        "image_url": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Validated image URL (https://, http://, or local /src/assets/ or /assets/ path)."
+        },
+        "gallery_urls": {
+          "type": "array",
+          "description": "Up to 10 validated gallery image URLs."
+        },
+        "features": {
+          "type": "array",
+          "description": "Up to 20 short included feature bullet items."
+        },
+        "specs": {
+          "type": "array",
+          "description": "Up to 20 specification label/value objects."
+        },
+        "availability_note": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional note about release timing or fulfillment."
+        },
+        "android_status": {
+          "type": "string",
+          "enum": ["available", "coming_soon", "unavailable"],
+          "description": "Android platform availability for mobile apps."
+        },
+        "ios_status": {
+          "type": "string",
+          "enum": ["available", "coming_soon", "unavailable"],
+          "description": "iOS platform availability for mobile apps."
+        },
+        "links": {
+          "type": "array",
+          "description": "Up to 10 validated external action links (live demo, Play Store, App Store, Creatly, Amazon)."
+        },
+        "sort_order": {
+          "type": "number",
+          "description": "Ascending display order integer."
+        },
+        "preview_variant": {
+          "type": "string",
+          "enum": ["website-grid", "mobile-notes", "book-manual", "printable-sprint"],
+          "description": "Optional fallback preview artwork variant when image_url is empty."
+        },
+        "ownerEmail": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Immutable owner email matching studio owner."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when product was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when product was last modified."
+        }
+      },
+      "required": [
+        "name",
+        "slug",
+        "category",
+        "short_description",
+        "description",
+        "currency",
+        "status",
+        "featured",
+        "is_sample",
+        "gallery_urls",
+        "features",
+        "specs",
+        "links",
+        "sort_order",
+        "ownerEmail",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Global site-wide images, team portraits, 3D tunnel tiles, and editable studio content/contact information.",
+      "type": "object",
+      "properties": {
+        "images": {
+          "type": "object",
+          "description": "Map of named site-wide image slots (homeAboutSpotlight, aboutStory, featuredAppIcon, brandLogo)."
+        },
+        "teamMembers": {
+          "type": "array",
+          "description": "Up to 12 team member profiles and portrait URLs shown in the About page accordion."
+        },
+        "tunnelTiles": {
+          "type": "array",
+          "description": "Up to 16 product showcase image tiles rendered inside the Products page 3D tunnel hero."
+        },
+        "content": {
+          "type": "object",
+          "description": "Editable studio copy, contact details, social links, and platform notes."
+        },
+        "ownerEmail": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Immutable owner email matching studio owner."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest site configuration update."
+        }
+      },
+      "required": [
+        "images",
+        "teamMembers",
+        "tunnelTiles",
+        "content",
+        "ownerEmail",
+        "updatedAt"
+      ]
+    },
+    "SitePages": {
+      "title": "SitePages",
+      "description": "Complete section-by-section editable text content for all 6 website pages (home, products, services, about, contact, privacy).",
+      "type": "object",
+      "properties": {
+        "home": { "type": "object", "description": "Editable sections for Home page." },
+        "products": { "type": "object", "description": "Editable sections for Products page." },
+        "services": { "type": "object", "description": "Editable sections and service list for Services page." },
+        "about": { "type": "object", "description": "Editable sections for About page." },
+        "contact": { "type": "object", "description": "Editable sections for Contact page." },
+        "privacy": { "type": "object", "description": "Editable sections and policy paragraphs for Privacy page." },
+        "ownerEmail": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Immutable owner email matching studio owner."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest page content update."
+        }
+      },
+      "required": ["home", "products", "services", "about", "contact", "privacy", "ownerEmail", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Curve Studio digital products catalogue. Public read for published/coming_soon products; owner-only writes."
+    },
+    "/siteConfig/{docId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Global editable site configuration ('global') and section-by-section page content ('pages'). Public read; owner-only writes."
+    }
+  }
+}
